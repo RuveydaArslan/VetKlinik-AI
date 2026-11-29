@@ -1,0 +1,67 @@
+﻿@model Pet
+@*
+    Hayvanın aşı kayıtları tablosu. Hem Üye hem Veteriner detay sayfasında kullanılır.
+    Linkler asp-area verilmeden yazıldı: bulunulan bölümün (Üye veya /Vet) controller'ına gider.
+*@
+@{
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    // Sıralama: önce gecikenler, sonra yaklaşanlar, sonra diğerleri (en yeni üstte)
+    var asilar = Model.Vaccinations
+        .OrderBy(v => v.NextDoseDate.HasValue && v.NextDoseDate.Value < bugun ? 0
+                    : v.NextDoseDate.HasValue && v.NextDoseDate.Value <= bugun.AddDays(30) ? 1 : 2)
+        .ThenByDescending(v => v.DateGiven)
+        .ToList();
+    var geciken = asilar.Count(v => v.NextDoseDate.HasValue && v.NextDoseDate.Value < bugun);
+    var yaklasan = asilar.Count(v => v.NextDoseDate.HasValue && v.NextDoseDate.Value >= bugun && v.NextDoseDate.Value <= bugun.AddDays(30));
+}
+
+<div class="card border-0 shadow-sm h-100">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            💉 Aşı Kayıtları
+            @if (geciken > 0) { <span class="badge bg-danger ms-1">@geciken gecikti</span> }
+            @if (yaklasan > 0) { <span class="badge bg-warning text-dark ms-1">@yaklasan yaklaşıyor</span> }
+        </span>
+        <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-vet">+ Aşı Ekle</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!asilar.Any())
+        {
+            <p class="text-muted p-3 mb-0">Aşı kaydı yok.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Aşı</th><th>Yapıldığı</th><th>Sonraki Doz</th><th>Durum</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in asilar)
+                        {
+                            var (metin, sinif) = a.AsiDurumu();
+                            <tr>
+                                <td>
+                                    @a.VaccineName
+                                    @if (!string.IsNullOrEmpty(a.Notes)) { <div class="small text-muted">@a.Notes</div> }
+                                </td>
+                                <td class="text-nowrap">@a.DateGiven.ToString("dd.MM.yyyy")</td>
+                                <td class="text-nowrap">@(a.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                <td><span class="badge @sinif">@metin</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary" title="Düzenle">✎</a>
+                                    <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger" title="Sil">🗑</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div class="card-footer bg-white small text-muted">
+        <span class="badge bg-danger">Gecikti</span> sonraki doz tarihi geçti ·
+        <span class="badge bg-warning text-dark">Yaklaşıyor</span> 30 gün içinde ·
+        <span class="badge bg-success">Güncel</span>
+    </div>
+</div>

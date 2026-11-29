@@ -16,7 +16,11 @@ namespace VetKlinik.Services
         Task<IslemSonucu> UpdateAsync(Pet hayvan, string userId);
         Task<IslemSonucu> DeleteAsync(int id, string userId);
 
-        // Sadece Admin/Veteriner ekranları için: tüm hayvanlar (sahip bilgisiyle)
-        Task<List<Pet>> GetAllAsync();
+        // ---- Sadece personel (Veteriner/Admin) ekranları için: sahiplik filtresi YOK ----
+        // Tüm hayvanlar (sahip bilgisiyle), isteğe bağlı arama: hayvan adı, tür, sahip adı veya e-postası
+        Task<List<Pet>> GetAllAsync(string? arama = null);
+
+        // Tek hayvan, tüm detaylarıyla (sahip, aşılar, randevular)
+        Task<Pet?> GetByIdForStaffAsync(int id);
     }
 }

@@ -1,0 +1,21 @@
+﻿@model Vaccination
+@* Aşı kaydı silme onay sayfası - Üye ve Veteriner tarafı ortak *@
+
+<h1 class="h3 text-danger fw-bold mb-1">Aşı Kaydını Sil</h1>
+<p class="text-muted mb-4">🐾 @ViewBag.HayvanAdi</p>
+
+<div class="card border-0 shadow-sm form-card">
+    <div class="card-body">
+        <p class="mb-3">Aşağıdaki aşı kaydını silmek istediğinize emin misiniz?</p>
+        <dl class="row mb-4">
+            <dt class="col-sm-4">Aşı</dt><dd class="col-sm-8">@Model.VaccineName</dd>
+            <dt class="col-sm-4">Yapıldığı Tarih</dt><dd class="col-sm-8">@Model.DateGiven.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-4">Sonraki Doz</dt><dd class="col-sm-8">@(Model.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+        </dl>
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a href="@ViewBag.GeriUrl" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

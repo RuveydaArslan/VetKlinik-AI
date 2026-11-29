@@ -1,0 +1,90 @@
+﻿@model Vaccination
+@* Aşı ekleme ve düzenleme sayfası - hem Üye (/Vaccinations) hem Veteriner (/Vet/Vaccinations) tarafı kullanır *@
+@{
+    var duzenleme = Model.Id != 0;
+}
+
+<h1 class="h3 text-vet fw-bold mb-1">@ViewData["Title"]</h1>
+<p class="text-muted mb-4">🐾 @ViewBag.HayvanAdi</p>
+
+<div class="card border-0 shadow-sm form-card">
+    <div class="card-body p-4">
+        @* action belirtilmedi: form, açıldığı adrese (Create veya Edit) POST edilir *@
+        <form method="post">
+            <input type="hidden" asp-for="PetId" />
+            @if (duzenleme)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div class="mb-3">
+                <label asp-for="VaccineName" class="form-label"></label>
+                <input asp-for="VaccineName" class="form-control" list="asiListesi" placeholder="ör. Kuduz" />
+                <datalist id="asiListesi">
+                    <option value="Karma Aşı"></option>
+                    <option value="Kuduz"></option>
+                    <option value="Lösemi (FeLV)"></option>
+                    <option value="Bronşin (Kennel Cough)"></option>
+                    <option value="Leptospiroz"></option>
+                    <option value="Corona"></option>
+                    <option value="İç Parazit"></option>
+                    <option value="Dış Parazit"></option>
+                </datalist>
+                <span asp-validation-for="VaccineName" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="DateGiven" class="form-label"></label>
+                    <input asp-for="DateGiven" class="form-control" id="yapildigiTarih" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DateGiven" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="NextDoseDate" class="form-label"></label>
+                    <input asp-for="NextDoseDate" class="form-control" id="sonrakiDoz" />
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        @* Sık kullanılan aralıklar için kısayol: yapıldığı tarihe ekleyerek sonraki dozu doldurur *@
+                        <button type="button" class="btn btn-sm btn-outline-secondary doz-kisayol" data-ay="1">+1 ay</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary doz-kisayol" data-ay="3">+3 ay</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary doz-kisayol" data-ay="6">+6 ay</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary doz-kisayol" data-ay="12">+1 yıl</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="dozTemizle">Tek doz</button>
+                    </div>
+                    <span asp-validation-for="NextDoseDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="(isteğe bağlı) ör. üretici, seri no, yan etki"></textarea>
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-vet">@(duzenleme ? "Güncelle" : "Kaydet")</button>
+                <a href="@ViewBag.GeriUrl" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // "+1 yıl" gibi butonlar: yapıldığı tarihe ay ekleyip sonraki doz alanını doldurur
+        document.querySelectorAll(".doz-kisayol").forEach(function (buton) {
+            buton.addEventListener("click", function () {
+                var yapildigi = document.getElementById("yapildigiTarih").value;
+                if (!yapildigi) return;
+                var t = new Date(yapildigi + "T00:00:00");
+                t.setMonth(t.getMonth() + parseInt(buton.dataset.ay, 10));
+                var ay = String(t.getMonth() + 1).padStart(2, "0");
+                var gun = String(t.getDate()).padStart(2, "0");
+                document.getElementById("sonrakiDoz").value = t.getFullYear() + "-" + ay + "-" + gun;
+            });
+        });
+        document.getElementById("dozTemizle").addEventListener("click", function () {
+            document.getElementById("sonrakiDoz").value = "";
+        });
+    </script>
+}

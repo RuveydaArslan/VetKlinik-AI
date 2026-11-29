@@ -1,0 +1,45 @@
+﻿@model Pet
+@* Hayvanın randevu ve muayene geçmişi. Üye ve Veteriner detay sayfalarında ortak. *@
+@{
+    var randevular = Model.Appointments.OrderByDescending(a => a.StartTime).ToList();
+}
+
+<div class="card border-0 shadow-sm h-100">
+    <div class="card-header bg-white fw-semibold">📅 Randevu ve Muayene Geçmişi</div>
+    <div class="card-body p-0">
+        @if (!randevular.Any())
+        {
+            <p class="text-muted p-3 mb-0">Randevu kaydı yok.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var r in randevular)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">@r.StartTime.ToString("dd.MM.yyyy HH:mm") · @r.Service?.Name</div>
+                                <div class="small text-muted">@r.Veterinarian?.Title @r.Veterinarian?.FullName · @r.Price.ToString("N2") ₺</div>
+                            </div>
+                            <span class="badge @r.Status.RozetSinifi()">@r.Status.GorunenAd()</span>
+                        </div>
+                        @if (r.ExaminationNote != null)
+                        {
+                            <div class="muayene-notu mt-2">
+                                @if (!string.IsNullOrEmpty(r.ExaminationNote.Complaint)) { <div><strong>Şikâyet:</strong> @r.ExaminationNote.Complaint</div> }
+                                <div><strong>Teşhis:</strong> @r.ExaminationNote.Diagnosis</div>
+                                @if (!string.IsNullOrEmpty(r.ExaminationNote.Treatment)) { <div><strong>Tedavi:</strong> @r.ExaminationNote.Treatment</div> }
+                                @if (!string.IsNullOrEmpty(r.ExaminationNote.Notes)) { <div><strong>Hekim notu:</strong> @r.ExaminationNote.Notes</div> }
+                            </div>
+                        }
+                        @if (r.Status == AppointmentStatus.Reddedildi && !string.IsNullOrEmpty(r.RejectionReason))
+                        {
+                            <div class="small text-danger mt-1">Red nedeni: @r.RejectionReason</div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

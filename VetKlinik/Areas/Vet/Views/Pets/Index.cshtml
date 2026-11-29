@@ -1,0 +1,71 @@
+﻿@model List<Pet>
+@{
+    ViewData["Title"] = "Hastalar";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-vet fw-bold">🐾 Hastalar</h1>
+        <p class="text-muted mb-0">Kliniğe kayıtlı tüm evcil hayvanlar</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <input type="search" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Hayvan, tür veya sahip ara..." style="min-width:260px" />
+        <button type="submit" class="btn btn-vet">Ara</button>
+        @if (!string.IsNullOrEmpty((string?)ViewBag.Arama))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        }
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">Kayıt bulunamadı.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <th>Yaş / Kilo</th>
+                        <th>Sahibi</th>
+                        <th>Aşı Durumu</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var geciken = p.Vaccinations.Count(v => v.NextDoseDate.HasValue && v.NextDoseDate.Value < bugun);
+                        var yaklasan = p.Vaccinations.Count(v => v.NextDoseDate.HasValue && v.NextDoseDate.Value >= bugun && v.NextDoseDate.Value <= bugun.AddDays(30));
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="me-2 pet-avatar-kucuk"><partial name="_PetAvatar" model="p" /></div>
+                                    <div>
+                                        <div class="fw-semibold">@p.Name</div>
+                                        <div class="small text-muted">@p.Species @(string.IsNullOrEmpty(p.Breed) ? "" : "· " + p.Breed)</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small">@GorunumYardimcilari.Yas(p.BirthDate) · @p.Weight.ToString("0.##") kg</td>
+                            <td class="small">@p.Owner?.FullName<br /><span class="text-muted">@p.Owner?.Email</span></td>
+                            <td>
+                                @if (geciken > 0) { <span class="badge bg-danger me-1">@geciken gecikti</span> }
+                                @if (yaklasan > 0) { <span class="badge bg-warning text-dark">@yaklasan yaklaşıyor</span> }
+                                @if (geciken == 0 && yaklasan == 0) { <span class="badge bg-success">Güncel</span> }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-vet">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

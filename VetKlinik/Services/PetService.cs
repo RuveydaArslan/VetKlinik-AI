@@ -104,13 +104,36 @@ namespace VetKlinik.Services
             return IslemSonucu.Basari($"{hayvan.Name} silindi.");
         }
 
-        public Task<List<Pet>> GetAllAsync()
+        public Task<List<Pet>> GetAllAsync(string? arama = null)
+        {
+            var sorgu = _context.Pets
+                .AsNoTracking()
+                .Include(p => p.Owner)
+                .Include(p => p.Vaccinations)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                var a = arama.Trim();
+                sorgu = sorgu.Where(p => p.Name.Contains(a)
+                                      || p.Species.Contains(a)
+                                      || p.Owner!.FullName.Contains(a)
+                                      || p.Owner!.Email!.Contains(a));
+            }
+
+            return sorgu.OrderBy(p => p.Name).ToListAsync();
+        }
+
+        public Task<Pet?> GetByIdForStaffAsync(int id)
         {
             return _context.Pets
                 .AsNoTracking()
                 .Include(p => p.Owner)
-                .OrderBy(p => p.Name)
-                .ToListAsync();
+                .Include(p => p.Vaccinations)
+                .Include(p => p.Appointments).ThenInclude(a => a.Service)
+                .Include(p => p.Appointments).ThenInclude(a => a.Veterinarian)
+                .Include(p => p.Appointments).ThenInclude(a => a.ExaminationNote)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         // MVC'deki model doğrulamasından bağımsız olarak, API ve MCP'den gelen veriler de

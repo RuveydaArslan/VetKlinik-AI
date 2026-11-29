@@ -361,3 +361,9 @@ a {
   padding: .5rem .75rem;
   font-size: .9rem;
 }
+
+.pet-avatar-kucuk .pet-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 1.3rem;
+}

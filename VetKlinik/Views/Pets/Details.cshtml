@@ -1,8 +1,6 @@
 ﻿@model Pet
 @{
     ViewData["Title"] = Model.Name;
-    var asilar = Model.Vaccinations.OrderByDescending(v => v.DateGiven).ToList();
-    var randevular = Model.Appointments.OrderByDescending(a => a.StartTime).ToList();
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -29,82 +27,6 @@
 </div>
 
 <div class="row g-4">
-    <!-- Aşı kayıtları -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">💉 Aşı Kayıtları</div>
-            <div class="card-body p-0">
-                @if (!asilar.Any())
-                {
-                    <p class="text-muted p-3 mb-0">Aşı kaydı yok.</p>
-                }
-                else
-                {
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr><th>Aşı</th><th>Yapıldığı</th><th>Sonraki Doz</th><th></th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var a in asilar)
-                            {
-                                var (metin, sinif) = a.AsiDurumu();
-                                <tr>
-                                    <td>
-                                        @a.VaccineName
-                                        @if (!string.IsNullOrEmpty(a.Notes)) { <div class="small text-muted">@a.Notes</div> }
-                                    </td>
-                                    <td>@a.DateGiven.ToString("dd.MM.yyyy")</td>
-                                    <td>@(a.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</td>
-                                    <td><span class="badge @sinif">@metin</span></td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-            </div>
-        </div>
-    </div>
-
-    <!-- Randevu ve muayene geçmişi -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">📅 Randevu ve Muayene Geçmişi</div>
-            <div class="card-body p-0">
-                @if (!randevular.Any())
-                {
-                    <p class="text-muted p-3 mb-0">Randevu kaydı yok.</p>
-                }
-                else
-                {
-                    <ul class="list-group list-group-flush">
-                        @foreach (var r in randevular)
-                        {
-                            <li class="list-group-item">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div class="fw-semibold">@r.StartTime.ToString("dd.MM.yyyy HH:mm") · @r.Service?.Name</div>
-                                        <div class="small text-muted">@r.Veterinarian?.Title @r.Veterinarian?.FullName · @r.Price.ToString("N2") ₺</div>
-                                    </div>
-                                    <span class="badge @r.Status.RozetSinifi()">@r.Status.GorunenAd()</span>
-                                </div>
-                                @if (r.ExaminationNote != null)
-                                {
-                                    <div class="muayene-notu mt-2">
-                                        @if (!string.IsNullOrEmpty(r.ExaminationNote.Complaint)) { <div><strong>Şikâyet:</strong> @r.ExaminationNote.Complaint</div> }
-                                        <div><strong>Teşhis:</strong> @r.ExaminationNote.Diagnosis</div>
-                                        @if (!string.IsNullOrEmpty(r.ExaminationNote.Treatment)) { <div><strong>Tedavi:</strong> @r.ExaminationNote.Treatment</div> }
-                                        @if (!string.IsNullOrEmpty(r.ExaminationNote.Notes)) { <div><strong>Hekim notu:</strong> @r.ExaminationNote.Notes</div> }
-                                    </div>
-                                }
-                                @if (r.Status == AppointmentStatus.Reddedildi && !string.IsNullOrEmpty(r.RejectionReason))
-                                {
-                                    <div class="small text-danger mt-1">Red nedeni: @r.RejectionReason</div>
-                                }
-                            </li>
-                        }
-                    </ul>
-                }
-            </div>
-        </div>
-    </div>
+    <div class="col-lg-6"><partial name="_AsiTablosu" model="Model" /></div>
+    <div class="col-lg-6"><partial name="_RandevuGecmisi" model="Model" /></div>
 </div>

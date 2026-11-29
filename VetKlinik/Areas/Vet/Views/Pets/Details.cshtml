@@ -1,0 +1,26 @@
+﻿@model Pet
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center">
+        <div class="pet-avatar-buyuk me-3"><partial name="_PetAvatar" model="Model" /></div>
+        <div>
+            <h1 class="h3 mb-0 text-vet fw-bold">@Model.Name</h1>
+            <p class="text-muted mb-0">@Model.Species @(string.IsNullOrEmpty(Model.Breed) ? "" : "· " + Model.Breed)</p>
+        </div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hasta Listesine Dön</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Yaş</div><div class="fw-bold">@GorunumYardimcilari.Yas(Model.BirthDate)</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Kilo</div><div class="fw-bold">@Model.Weight.ToString("0.##") kg</div></div></div>
+    <div class="col-12 col-md-6"><div class="stat-card"><div class="stat-label">Sahibi</div><div class="fw-bold">@Model.Owner?.FullName <span class="fw-normal text-muted small">@Model.Owner?.Email</span></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6"><partial name="_AsiTablosu" model="Model" /></div>
+    <div class="col-lg-6"><partial name="_RandevuGecmisi" model="Model" /></div>
+</div>
