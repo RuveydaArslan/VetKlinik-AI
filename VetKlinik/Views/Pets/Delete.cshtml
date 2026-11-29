@@ -1,0 +1,36 @@
+﻿@model Pet
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+    var randevusuVar = Model.Appointments.Any();
+}
+
+<h1 class="h3 text-danger fw-bold mb-4">Evcil Hayvan Sil</h1>
+
+<div class="card border-0 shadow-sm form-card">
+    <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+            <div class="me-3"><partial name="_PetAvatar" model="Model" /></div>
+            <div>
+                <div class="h5 mb-0">@Model.Name</div>
+                <div class="text-muted small">@Model.Species @(string.IsNullOrEmpty(Model.Breed) ? "" : "· " + Model.Breed)</div>
+            </div>
+        </div>
+
+        @if (randevusuVar)
+        {
+            <div class="alert alert-warning">
+                @Model.Name için randevu kayıtları bulunduğu için silinemez (randevu ve muayene geçmişi korunur).
+            </div>
+        }
+        else
+        {
+            <p>@Model.Name kaydını silmek istediğinize emin misiniz? <strong>@Model.Vaccinations.Count aşı kaydı</strong> ve fotoğrafı da silinecek.</p>
+        }
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger" disabled="@randevusuVar">Evet, Sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

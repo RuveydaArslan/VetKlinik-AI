@@ -1,0 +1,24 @@
+﻿@model VetKlinik.ViewModels.PetFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<h1 class="h3 text-vet fw-bold mb-4">Yeni Evcil Hayvan</h1>
+
+<div class="card border-0 shadow-sm" style="max-width: 900px">
+    <div class="card-body p-4">
+        @* enctype="multipart/form-data": dosya (fotoğraf) gönderebilmek için gerekli *@
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <partial name="_Form" model="Model" />
+            <hr />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-vet">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

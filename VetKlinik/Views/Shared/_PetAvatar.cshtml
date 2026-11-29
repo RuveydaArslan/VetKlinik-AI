@@ -1,0 +1,12 @@
+﻿@model Pet
+@* Evcil hayvanın yuvarlak resmi: fotoğrafı varsa fotoğraf, yoksa türüne göre emoji *@
+<div class="pet-avatar">
+    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+    {
+        <img src="@Model.PhotoPath" alt="@Model.Name" />
+    }
+    else
+    {
+        @GorunumYardimcilari.TurEmojisi(Model.Species)
+    }
+</div>

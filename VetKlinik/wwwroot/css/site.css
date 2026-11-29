@@ -315,3 +315,49 @@ a {
   padding-top: .2rem;
   padding-bottom: .2rem;
 }
+
+/* ---------- Evcil hayvan fotoğrafları ---------- */
+.pet-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.pet-avatar {
+  overflow: hidden;
+}
+
+.pet-avatar-buyuk .pet-avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 2.75rem;
+  box-shadow: 0 .25rem .75rem rgba(27, 31, 75, .15);
+}
+
+.foto-onizleme {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 1rem;
+  background: var(--vet-zemin);
+  border: 2px dashed rgba(111, 66, 193, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  overflow: hidden;
+}
+
+.foto-onizleme img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.muayene-notu {
+  background: var(--vet-zemin);
+  border-left: 3px solid var(--vet-mor);
+  border-radius: .5rem;
+  padding: .5rem .75rem;
+  font-size: .9rem;
+}

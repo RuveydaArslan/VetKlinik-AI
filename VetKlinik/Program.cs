@@ -55,6 +55,7 @@ builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
 builder.Services.AddScoped<IVetService, VetService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IFotografService, FotografService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -90,6 +91,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Çalışma sırasında yüklenen dosyalar (wwwroot/uploads/...) için.
+// MapStaticAssets yalnızca derleme anında var olan dosyaları sunar; sonradan yüklenen fotoğraflar için UseStaticFiles gerekir.
+app.UseStaticFiles();
 
 // Uygulamanın kültürü her bilgisayarda Türkçe (tr-TR) olsun:
 // ondalık ayırıcı virgül (1.500,50), tarih biçimi gg.aa.yyyy.

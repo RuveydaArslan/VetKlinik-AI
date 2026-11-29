@@ -11,10 +11,15 @@
 </div>
 
 <!-- Evcil hayvanlar -->
-<h2 class="h5 fw-semibold mb-3">Evcil Hayvanlarım</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-semibold mb-0">Evcil Hayvanlarım</h2>
+    <a asp-controller="Pets" asp-action="Create" class="btn btn-sm btn-vet">+ Evcil Hayvan Ekle</a>
+</div>
 @if (!Model.Any())
 {
-    <div class="alert alert-light border">Henüz kayıtlı evcil hayvanınız yok.</div>
+    <div class="alert alert-light border">
+        Henüz kayıtlı evcil hayvanınız yok. <a asp-controller="Pets" asp-action="Create">Hemen ekleyin.</a>
+    </div>
 }
 else
 {
@@ -31,9 +36,9 @@ else
                 <div class="card border-0 shadow-sm h-100 pet-card">
                     <div class="card-body">
                         <div class="d-flex align-items-center mb-2">
-                            <div class="pet-avatar me-3">@(p.Species == "Kedi" ? "🐱" : p.Species == "Köpek" ? "🐶" : "🐾")</div>
+                            <div class="me-3"><partial name="_PetAvatar" model="p" /></div>
                             <div>
-                                <h3 class="h5 mb-0">@p.Name</h3>
+                                <h3 class="h5 mb-0"><a asp-controller="Pets" asp-action="Details" asp-route-id="@p.Id" class="link-vet">@p.Name</a></h3>
                                 <small class="text-muted">@p.Species @(string.IsNullOrEmpty(p.Breed) ? "" : "· " + p.Breed)</small>
                             </div>
                         </div>

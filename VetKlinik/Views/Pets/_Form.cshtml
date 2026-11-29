@@ -1,0 +1,88 @@
+﻿@model VetKlinik.ViewModels.PetFormViewModel
+@* Create ve Edit sayfalarının ortak form alanları *@
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="ör. Pamuk" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Species" class="form-label"></label>
+                <input asp-for="Species" class="form-control" list="turListesi" placeholder="ör. Kedi" />
+                @* Sık kullanılan türler öneri olarak çıkar, kullanıcı başka bir tür de yazabilir *@
+                <datalist id="turListesi">
+                    <option value="Kedi"></option>
+                    <option value="Köpek"></option>
+                    <option value="Kuş"></option>
+                    <option value="Tavşan"></option>
+                    <option value="Hamster"></option>
+                    <option value="Balık"></option>
+                    <option value="Kaplumbağa"></option>
+                    <option value="Sürüngen"></option>
+                </datalist>
+                <span asp-validation-for="Species" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Breed" class="form-label"></label>
+                <input asp-for="Breed" class="form-control" placeholder="(isteğe bağlı)" />
+                <span asp-validation-for="Breed" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="BirthDate" class="form-label"></label>
+                <input asp-for="BirthDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="BirthDate" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Weight" class="form-label"></label>
+                <input asp-for="Weight" class="form-control" placeholder="ör. 4,2" />
+                <span asp-validation-for="Weight" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fotoğraf -->
+    <div class="col-md-4">
+        <label asp-for="Fotograf" class="form-label"></label>
+        <div class="foto-onizleme mb-2">
+            <img id="fotoOnizleme" src="@Model.MevcutFotograf" alt="Önizleme"
+                 style="@(string.IsNullOrEmpty(Model.MevcutFotograf) ? "display:none" : "")" />
+            <span id="fotoYok" style="@(string.IsNullOrEmpty(Model.MevcutFotograf) ? "" : "display:none")">📷</span>
+        </div>
+        <input asp-for="Fotograf" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" id="fotoDosya" />
+        <div class="form-text">JPG, PNG veya WEBP · en fazla 2 MB · isteğe bağlı
+            @if (!string.IsNullOrEmpty(Model.MevcutFotograf)) { <br /><text>Yeni fotoğraf seçerseniz eskisinin yerine geçer.</text> }
+        </div>
+        <span asp-validation-for="Fotograf" class="text-danger small" id="fotoHata"></span>
+    </div>
+</div>
+
+<script>
+    // Seçilen fotoğrafı yüklemeden önce önizle ve 2 MB sınırını tarayıcıda da kontrol et.
+    // (Asıl kontrol sunucuda FotografService içinde yapılır.)
+    document.addEventListener("DOMContentLoaded", function () {
+        var girdi = document.getElementById("fotoDosya");
+        var onizleme = document.getElementById("fotoOnizleme");
+        var yok = document.getElementById("fotoYok");
+        var hata = document.getElementById("fotoHata");
+
+        girdi.addEventListener("change", function () {
+            hata.textContent = "";
+            var dosya = girdi.files[0];
+            if (!dosya) return;
+
+            if (dosya.size > 2 * 1024 * 1024) {
+                hata.textContent = "Fotoğraf en fazla 2 MB olabilir.";
+                girdi.value = "";
+                return;
+            }
+            onizleme.src = URL.createObjectURL(dosya);
+            onizleme.style.display = "";
+            yok.style.display = "none";
+        });
+    });
+</script>
