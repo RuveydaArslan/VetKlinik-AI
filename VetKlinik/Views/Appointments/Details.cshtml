@@ -1,0 +1,95 @@
+﻿@model Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var iptalEdilebilir = Model.StartTime > DateTime.Now && (Model.Status == AppointmentStatus.Bekliyor || Model.Status == AppointmentStatus.Onaylandi);
+    // Durum çizelgesi: Bekliyor -> Onaylandı -> Tamamlandı
+    var adim = Model.Status switch
+    {
+        AppointmentStatus.Bekliyor => 1,
+        AppointmentStatus.Onaylandi => 2,
+        AppointmentStatus.Tamamlandi => 3,
+        _ => 0
+    };
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-vet fw-bold">Randevu Detayı</h1>
+        <p class="text-muted mb-0">Oluşturulma: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+    <div class="text-nowrap">
+        @if (iptalEdilebilir)
+        {
+            <a asp-action="Iptal" asp-route-id="@Model.Id" class="btn btn-outline-danger">Randevuyu İptal Et</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Randevularım</a>
+    </div>
+</div>
+
+<!-- Durum çizelgesi -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        @if (adim == 0)
+        {
+            <div class="text-center">
+                <span class="badge @Model.Status.RozetSinifi() fs-6">@Model.Status.GorunenAd()</span>
+                @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                {
+                    <div class="text-danger mt-2">Red nedeni: @Model.RejectionReason</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="durum-cizelgesi">
+                <div class="durum-adim @(adim >= 1 ? "tamam" : "")"><span>1</span>Talep oluşturuldu<small>Bekliyor</small></div>
+                <div class="durum-adim @(adim >= 2 ? "tamam" : "")"><span>2</span>Onaylandı<small>Hekim/yönetici onayı</small></div>
+                <div class="durum-adim @(adim >= 3 ? "tamam" : "")"><span>3</span>Tamamlandı<small>Muayene yapıldı</small></div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Randevu Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Evcil Hayvan</dt><dd class="col-7"><a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="link-vet">@Model.Pet?.Name</a></dd>
+                    <dt class="col-5">Hizmet</dt><dd class="col-7">@Model.Service?.Name</dd>
+                    <dt class="col-5">Hekim</dt><dd class="col-7">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName</dd>
+                    <dt class="col-5">Tarih</dt><dd class="col-7">@Model.StartTime.ToString("dd.MM.yyyy dddd")</dd>
+                    <dt class="col-5">Saat</dt><dd class="col-7">@Model.StartTime.ToString("HH:mm") – @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+                    <dt class="col-5">Ücret</dt><dd class="col-7 fw-bold">@Model.Price.ToString("N2") ₺</dd>
+                    <dt class="col-5">Durum</dt><dd class="col-7"><span class="badge @Model.Status.RozetSinifi()">@Model.Status.GorunenAd()</span></dd>
+                    @if (!string.IsNullOrEmpty(Model.OwnerNote))
+                    {
+                        <dt class="col-5">Notunuz</dt><dd class="col-7">@Model.OwnerNote</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">🩺 Muayene Notu</div>
+            <div class="card-body">
+                @if (Model.ExaminationNote == null)
+                {
+                    <p class="text-muted mb-0">Muayene notu, randevu tamamlandıktan sonra hekim tarafından girilir.</p>
+                }
+                else
+                {
+                    var n = Model.ExaminationNote;
+                    <div class="muayene-notu">
+                        @if (!string.IsNullOrEmpty(n.Complaint)) { <div><strong>Şikâyet:</strong> @n.Complaint</div> }
+                        <div><strong>Teşhis:</strong> @n.Diagnosis</div>
+                        @if (!string.IsNullOrEmpty(n.Treatment)) { <div><strong>Tedavi:</strong> @n.Treatment</div> }
+                        @if (!string.IsNullOrEmpty(n.Notes)) { <div><strong>Hekim notu:</strong> @n.Notes</div> }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

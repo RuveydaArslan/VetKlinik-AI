@@ -12,6 +12,7 @@
         </div>
     </div>
     <div class="text-nowrap">
+        <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-vet">📅 Randevu Al</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>

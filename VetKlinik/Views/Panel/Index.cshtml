@@ -72,10 +72,16 @@ else
 }
 
 <!-- Yaklaşan randevular -->
-<h2 class="h5 fw-semibold mb-3">Yaklaşan Randevularım</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-semibold mb-0">Yaklaşan Randevularım</h2>
+    <div>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tüm randevularım</a>
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-sm btn-vet">+ Randevu Al</a>
+    </div>
+</div>
 @if (!randevular.Any())
 {
-    <div class="alert alert-light border">Yaklaşan randevunuz yok.</div>
+    <div class="alert alert-light border">Yaklaşan randevunuz yok. <a asp-controller="Appointments" asp-action="Create">Hemen randevu alın.</a></div>
 }
 else
 {

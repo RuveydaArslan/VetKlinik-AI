@@ -367,3 +367,108 @@ a {
   height: 40px;
   font-size: 1.3rem;
 }
+
+/* ---------- Randevu alma ---------- */
+.adim-baslik {
+  font-weight: 700;
+  color: var(--vet-lacivert);
+  margin-bottom: .75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.adim-no {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--vet-gecis);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+}
+
+.hekim-blok {
+  background: var(--vet-zemin);
+  border-radius: .75rem;
+  padding: .75rem 1rem;
+  margin-bottom: .75rem;
+}
+
+.saat-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: .4rem;
+}
+
+.saat-btn {
+  background: #fff;
+  border: 1px solid rgba(111, 66, 193, .35);
+  color: var(--vet-lacivert);
+  font-weight: 600;
+  padding: .35rem 0;
+}
+
+.saat-btn:hover {
+  border-color: var(--vet-mor);
+  color: var(--vet-mor);
+}
+
+.saat-btn.active, .saat-btn.active:hover {
+  background: var(--vet-gecis);
+  color: #fff;
+  border-color: transparent;
+}
+
+.ozet-karti {
+  position: sticky;
+  top: 1rem;
+}
+
+.ozet-karti dt {
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* ---------- Randevu durum çizelgesi ---------- */
+.durum-cizelgesi {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.durum-adim {
+  flex: 1;
+  text-align: center;
+  color: #adb5bd;
+  font-weight: 600;
+  position: relative;
+}
+
+.durum-adim span {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto .4rem;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #6c757d;
+}
+
+.durum-adim small {
+  display: block;
+  font-weight: 400;
+}
+
+.durum-adim.tamam {
+  color: var(--vet-lacivert);
+}
+
+.durum-adim.tamam span {
+  background: var(--vet-gecis);
+  color: #fff;
+}
