@@ -52,14 +52,23 @@
                 </div>
             </div>
 
-            <!-- 3. Tarih -->
+            <!-- 3. Tarih (takvim) -->
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body">
                     <div class="adim-baslik"><span class="adim-no">3</span> Tarih</div>
-                    <input asp-for="Tarih" class="form-control" style="max-width:240px"
-                           min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(60).ToString("yyyy-MM-dd")" />
+                    @* Seçilen tarih bu gizli alanda tutulur (yyyy-MM-dd); takvimden bir güne tıklanınca dolar *@
+                    <input type="hidden" asp-for="Tarih" value="@Model.Tarih?.ToString("yyyy-MM-dd")" />
+                    <div id="takvim" class="randevu-takvimi">
+                        <p class="text-muted mb-0">Önce bir hizmet seçin; uygun günler takvimde gösterilecek.</p>
+                    </div>
+                    <div class="takvim-lejant small text-muted mt-2">
+                        <span><i class="lejant-kutu musait"></i> Uygun saat var</span>
+                        <span><i class="lejant-kutu az"></i> Az yer kaldı</span>
+                        <span><i class="lejant-kutu dolu"></i> Uygun saat yok / kapalı</span>
+                        <span><i class="lejant-kutu secili"></i> Seçili gün</span>
+                    </div>
                     <div class="form-text">En fazla 60 gün sonrasına randevu alınabilir.</div>
-                    <span asp-validation-for="Tarih" class="text-danger small"></span>
+                    <span asp-validation-for="Tarih" class="text-danger small" id="tarihHata"></span>
                 </div>
             </div>
 
@@ -69,7 +78,7 @@
                     <div class="adim-baslik"><span class="adim-no">4</span> Hekim ve saat</div>
                     <input type="hidden" asp-for="VeterinarianId" />
                     <input type="hidden" asp-for="Saat" value="@Model.Saat?.ToString("HH:mm")" />
-                    <div id="saatAlani"><p class="text-muted mb-0">Önce hizmet ve tarih seçin.</p></div>
+                    <div id="saatAlani"><p class="text-muted mb-0">Önce hizmet ve takvimden bir gün seçin.</p></div>
                     <span asp-validation-for="Saat" class="text-danger small d-block mt-2" id="saatHata"></span>
                 </div>
             </div>
@@ -113,6 +122,103 @@
             var $hayvan = $("#PetId"), $hizmet = $("#ServiceId"), $tarih = $("#Tarih");
             var $vet = $("#VeterinarianId"), $saat = $("#Saat"), $alan = $("#saatAlani");
             var uygunSaatlerUrl = "@Url.Action("UygunSaatler")";
+            var gunlukUygunlukUrl = "@Url.Action("GunlukUygunluk")";
+
+            // ================= TAKVİM =================
+            // Günler, seçilen hizmet için hekimlerin boş saatlerine göre renklendirilir:
+            // açık renk = uygun saat var, koyu = uygun saat yok / klinik kapalı.
+            var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+            var GUNLER = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+            var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+            var sonGun = new Date(bugun); sonGun.setDate(sonGun.getDate() + 60);
+            var $takvim = $("#takvim");
+            var gosterilenAy = $("#Tarih").val() ? new Date($("#Tarih").val() + "T00:00:00") : new Date(bugun);
+            gosterilenAy.setDate(1);
+
+            function isoTarih(d) {
+                return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+            }
+
+            function takvimiGetir() {
+                var hizmetId = $("#ServiceId").val();
+                if (!hizmetId) {
+                    $takvim.html('<p class="text-muted mb-0">Önce bir hizmet seçin; uygun günler takvimde gösterilecek.</p>');
+                    return;
+                }
+                $takvim.html('<div class="text-center py-4"><div class="spinner-border text-secondary" role="status"></div></div>');
+
+                $.getJSON(gunlukUygunlukUrl, { serviceId: hizmetId, yil: gosterilenAy.getFullYear(), ay: gosterilenAy.getMonth() + 1 })
+                    .done(takvimiCiz)
+                    .fail(function () { $takvim.html('<div class="alert alert-danger mb-0">Takvim yüklenemedi.</div>'); });
+            }
+
+            function takvimiCiz(gunler) {
+                var bilgi = {};
+                gunler.forEach(function (g) { bilgi[g.tarih] = g; });
+
+                var yil = gosterilenAy.getFullYear(), ay = gosterilenAy.getMonth();
+                var oncekiAyVar = new Date(yil, ay, 1) > new Date(bugun.getFullYear(), bugun.getMonth(), 1);
+                var sonrakiAyVar = new Date(yil, ay + 1, 1) <= sonGun;
+                var secili = $("#Tarih").val();
+
+                var $baslik = $('<div class="takvim-baslik"></div>');
+                $('<button type="button" class="btn btn-sm btn-light takvim-onceki">‹</button>').prop("disabled", !oncekiAyVar).appendTo($baslik);
+                $('<div class="fw-bold"></div>').text(AYLAR[ay] + " " + yil).appendTo($baslik);
+                $('<button type="button" class="btn btn-sm btn-light takvim-sonraki">›</button>').prop("disabled", !sonrakiAyVar).appendTo($baslik);
+
+                var $izgara = $('<div class="takvim-izgara"></div>');
+                GUNLER.forEach(function (g) { $('<div class="takvim-gun-adi"></div>').text(g).appendTo($izgara); });
+
+                // Ayın ilk gününden önceki boşluklar (Pazartesi başlangıçlı hafta)
+                var ilkGunIndeksi = (new Date(yil, ay, 1).getDay() + 6) % 7;
+                for (var i = 0; i < ilkGunIndeksi; i++) $('<div></div>').appendTo($izgara);
+
+                var gunSayisi = new Date(yil, ay + 1, 0).getDate();
+                var seciliHalaUygun = false;
+
+                for (var gun = 1; gun <= gunSayisi; gun++) {
+                    var tarih = isoTarih(new Date(yil, ay, gun));
+                    var g = bilgi[tarih] || { bosSaat: 0, secilebilir: false };
+                    var $hucre = $('<button type="button" class="takvim-gun"></button>').attr("data-tarih", tarih);
+                    $('<span class="gun-no"></span>').text(gun).appendTo($hucre);
+
+                    if (!g.secilebilir) {
+                        $hucre.addClass("pasif").prop("disabled", true);           // geçmiş gün veya 60 günden sonrası
+                    } else if (g.bosSaat === 0) {
+                        $hucre.addClass("dolu").prop("disabled", true).attr("title", "Uygun saat yok");
+                    } else {
+                        $hucre.addClass(g.bosSaat <= 5 ? "az" : "musait").attr("title", g.bosSaat + " boş saat");
+                        $('<span class="gun-bilgi"></span>').text(g.bosSaat + " boş").appendTo($hucre);
+                    }
+
+                    if (tarih === secili && g.secilebilir && g.bosSaat > 0) {
+                        $hucre.addClass("secili");
+                        seciliHalaUygun = true;
+                    }
+                    $izgara.append($hucre);
+                }
+
+                $takvim.empty().append($baslik, $izgara);
+
+                // Önceden seçilmiş gün bu hizmet için artık uygun değilse seçimi kaldır
+                if (secili && secili.substring(0, 7) === isoTarih(gosterilenAy).substring(0, 7) && !seciliHalaUygun) {
+                    $("#Tarih").val("");
+                    saatleriGetir();
+                }
+            }
+
+            // Ay değiştirme
+            $takvim.on("click", ".takvim-onceki", function () { gosterilenAy.setMonth(gosterilenAy.getMonth() - 1); takvimiGetir(); });
+            $takvim.on("click", ".takvim-sonraki", function () { gosterilenAy.setMonth(gosterilenAy.getMonth() + 1); takvimiGetir(); });
+
+            // Güne tıklama: tarihi seç ve o günün saatlerini getir
+            $takvim.on("click", ".takvim-gun:not(:disabled)", function () {
+                $takvim.find(".takvim-gun").removeClass("secili");
+                $(this).addClass("secili");
+                $("#Tarih").val($(this).data("tarih"));
+                $("#tarihHata").text("");
+                saatleriGetir();
+            });
 
             // Form hata nedeniyle geri döndüyse önceki seçim (hekim + saat) tekrar işaretlensin
             var oncekiVet = $vet.val(), oncekiSaat = $saat.val();
@@ -124,7 +230,7 @@
 
                 var hizmetId = $hizmet.val(), tarih = $tarih.val();
                 if (!hizmetId || !tarih) {
-                    $alan.html('<p class="text-muted mb-0">Önce hizmet ve tarih seçin.</p>');
+                    $alan.html('<p class="text-muted mb-0">Önce hizmet ve takvimden bir gün seçin.</p>');
                     return;
                 }
 
@@ -197,12 +303,16 @@
                 }
             }
 
-            $hizmet.on("change", saatleriGetir);
-            $tarih.on("change", saatleriGetir);
+            $hizmet.on("change", function () { takvimiGetir(); saatleriGetir(); });
             $hayvan.on("change", function () { ozetiGuncelle($alan.find(".saat-btn.active").data("hekim")); });
 
             // Saat seçilmeden gönderilmesin (sunucu da ayrıca kontrol ediyor)
             $("#randevuFormu").on("submit", function (e) {
+                if (!$tarih.val()) {
+                    e.preventDefault();
+                    $("#tarihHata").text("Lütfen takvimden bir gün seçin.");
+                    return;
+                }
                 if (!$vet.val() || !$saat.val()) {
                     e.preventDefault();
                     $("#saatHata").text("Lütfen uygun saatlerden birini seçin.");
@@ -211,6 +321,7 @@
 
             // Sayfa açılışında hizmet ve tarih seçiliyse saatleri hemen getir
             var ilkVet = oncekiVet, ilkSaat = oncekiSaat;
+            takvimiGetir();
             saatleriGetir();
             oncekiVet = ilkVet; oncekiSaat = ilkSaat;
         });

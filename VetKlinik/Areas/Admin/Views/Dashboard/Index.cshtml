@@ -16,6 +16,7 @@
     <a asp-controller="Services" asp-action="Index" class="btn btn-outline-secondary">💉 Hizmetler</a>
     <a asp-controller="Specialties" asp-action="Index" class="btn btn-outline-secondary">🎓 Uzmanlık Alanları</a>
     <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-secondary">🩺 Veterinerler</a>
+    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary">📅 Randevular</a>
     <a asp-controller="Veterinarians" asp-action="Create" class="btn btn-vet">+ Yeni Veteriner</a>
 </div>
 
@@ -26,7 +27,7 @@
     <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">💉</div><div class="stat-value">@ViewBag.HizmetSayisi</div><div class="stat-label">Hizmet</div></div></div>
     <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">@ViewBag.UyeSayisi</div><div class="stat-label">Üye</div></div></div>
     <div class="col-6 col-lg-4"><div class="stat-card"><div class="stat-icon">🐾</div><div class="stat-value">@ViewBag.HayvanSayisi</div><div class="stat-label">Evcil Hayvan</div></div></div>
-    <div class="col-6 col-lg-4"><div class="stat-card stat-card-uyari"><div class="stat-icon">⏳</div><div class="stat-value">@ViewBag.BekleyenRandevu</div><div class="stat-label">Onay Bekleyen Randevu</div></div></div>
+    <div class="col-6 col-lg-4"><a asp-controller="Appointments" asp-action="Index" asp-route-Durum="Bekliyor" class="text-decoration-none"><div class="stat-card stat-card-uyari"><div class="stat-icon">⏳</div><div class="stat-value">@ViewBag.BekleyenRandevu</div><div class="stat-label">Onay Bekleyen Randevu →</div></div></a></div>
     <div class="col-12 col-lg-4"><div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value">@ViewBag.BugunkuRandevu</div><div class="stat-label">Bugünkü Randevu</div></div></div>
 </div>
 
@@ -56,7 +57,7 @@
                         @foreach (var r in Model)
                         {
                             <tr>
-                                <td>@r.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td><a asp-controller="Appointments" asp-action="Details" asp-route-id="@r.Id" class="link-vet">@r.StartTime.ToString("dd.MM.yyyy HH:mm")</a></td>
                                 <td>@r.Pet?.Name</td>
                                 <td>@r.Service?.Name</td>
                                 <td>@r.Veterinarian?.Title @r.Veterinarian?.FullName</td>

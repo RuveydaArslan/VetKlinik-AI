@@ -1,0 +1,29 @@
+﻿@model Appointment
+@*
+    Randevunun durumuna göre işlem butonları (Admin ve Veteriner listelerinde + detay sayfasında ortak).
+    Linklerde asp-area yok: bulunulan bölümün (/Admin veya /Vet) AppointmentsController'ına gider.
+    Butonların görünmesi sadece kolaylık; asıl kurallar AppointmentService'te tekrar kontrol edilir.
+*@
+@{
+    var simdi = DateTime.Now;
+    var donusUrl = Context.Request.Path + Context.Request.QueryString; // işlemden sonra bu sayfaya dönülür
+    var onaylanabilir = Model.Status == AppointmentStatus.Bekliyor && Model.StartTime > simdi;
+    var reddedilebilir = Model.Status == AppointmentStatus.Bekliyor;
+    var tamamlanabilir = Model.Status == AppointmentStatus.Onaylandi && Model.StartTime.Date <= DateTime.Today;
+}
+
+@if (onaylanabilir)
+{
+    <form asp-controller="Appointments" asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <input type="hidden" name="donusUrl" value="@donusUrl" />
+        <button type="submit" class="btn btn-sm btn-success" title="Onayla">✓ Onayla</button>
+    </form>
+}
+@if (reddedilebilir)
+{
+    <a asp-controller="Appointments" asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger" title="Reddet">✕ Reddet</a>
+}
+@if (tamamlanabilir)
+{
+    <a asp-controller="Appointments" asp-action="Complete" asp-route-id="@Model.Id" class="btn btn-sm btn-vet" title="Muayene notu gir ve tamamla">📝 Muayene Notu</a>
+}

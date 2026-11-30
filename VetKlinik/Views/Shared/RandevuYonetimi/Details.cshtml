@@ -1,0 +1,80 @@
+﻿@model Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var veterinerBolumu = (string?)ViewContext.RouteData.Values["area"] == "Vet";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0 text-vet fw-bold">Randevu Detayı <span class="badge @Model.Status.RozetSinifi() fs-6 align-middle">@Model.Status.GorunenAd()</span></h1>
+        <p class="text-muted mb-0">Oluşturulma: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-1">
+        <partial name="RandevuYonetimi/_Islemler" model="Model" />
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Randevu Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Hasta</dt>
+                    <dd class="col-7">
+                        @if (veterinerBolumu)
+                        {
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="link-vet">@Model.Pet?.Name</a>
+                        }
+                        else
+                        {
+                            @Model.Pet?.Name
+                        }
+                        <span class="text-muted">(@Model.Pet?.Species @Model.Pet?.Breed)</span>
+                    </dd>
+                    <dt class="col-5">Sahibi</dt><dd class="col-7">@Model.Pet?.Owner?.FullName <span class="small text-muted d-block">@Model.Pet?.Owner?.Email</span></dd>
+                    <dt class="col-5">Hizmet</dt><dd class="col-7">@Model.Service?.Name</dd>
+                    <dt class="col-5">Veteriner</dt><dd class="col-7">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName</dd>
+                    <dt class="col-5">Tarih</dt><dd class="col-7">@Model.StartTime.ToString("dd.MM.yyyy dddd")</dd>
+                    <dt class="col-5">Saat</dt><dd class="col-7">@Model.StartTime.ToString("HH:mm") – @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+                    <dt class="col-5">Ücret</dt><dd class="col-7 fw-bold">@Model.Price.ToString("N2") ₺</dd>
+                    @if (!string.IsNullOrEmpty(Model.OwnerNote))
+                    {
+                        <dt class="col-5">Sahibin notu</dt><dd class="col-7">@Model.OwnerNote</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                    {
+                        <dt class="col-5">Red nedeni</dt><dd class="col-7 text-danger">@Model.RejectionReason</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">🩺 Muayene Notu</div>
+            <div class="card-body">
+                @if (Model.ExaminationNote == null)
+                {
+                    <p class="text-muted mb-0">
+                        @(Model.Status == AppointmentStatus.Onaylandi
+                            ? "Randevu günü geldiğinde \"📝 Muayene Notu\" butonuyla not girilip randevu tamamlanır."
+                            : "Muayene notu yok.")
+                    </p>
+                }
+                else
+                {
+                    var n = Model.ExaminationNote;
+                    <div class="muayene-notu">
+                        @if (!string.IsNullOrEmpty(n.Complaint)) { <div><strong>Şikâyet:</strong> @n.Complaint</div> }
+                        <div><strong>Teşhis:</strong> @n.Diagnosis</div>
+                        @if (!string.IsNullOrEmpty(n.Treatment)) { <div><strong>Tedavi:</strong> @n.Treatment</div> }
+                        @if (!string.IsNullOrEmpty(n.Notes)) { <div><strong>Hekim notu:</strong> @n.Notes</div> }
+                        <div class="small text-muted mt-1">@n.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

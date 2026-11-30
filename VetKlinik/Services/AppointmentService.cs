@@ -125,73 +125,13 @@ namespace VetKlinik.Services
         {
             var sonuc = new List<HekimUygunSaatleri>();
 
-            var hizmet = await _context.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
-            if (hizmet == null || !hizmet.IsActive || tarih < DateOnly.FromDateTime(DateTime.Today))
+            var veri = await HesapVerisiniYukleAsync(serviceId, tarih, tarih, veterinarianId);
+            if (veri == null)
                 return sonuc;
 
-            var gun = tarih.DayOfWeek;
-            var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
-            var sure = TimeSpan.FromMinutes(hizmet.DurationMinutes);
-
-            // Bu hizmeti veren aktif hekimler (servis katmanını tekrar kullanıyoruz)
-            var hekimler = await _vetService.GetByServiceAsync(serviceId);
-            if (veterinarianId.HasValue)
-                hekimler = hekimler.Where(v => v.Id == veterinarianId.Value).ToList();
-            if (!hekimler.Any())
-                return sonuc;
-
-            var hekimIdleri = hekimler.Select(v => v.Id).ToList();
-            var klinikIdleri = hekimler.Select(v => v.ClinicId).Distinct().ToList();
-
-            // Kliniklerin o günkü çalışma saatleri (tek sorgu)
-            var klinikSaatleri = await _context.ClinicWorkingHours
-                .AsNoTracking()
-                .Where(w => klinikIdleri.Contains(w.ClinicId) && w.Day == gun)
-                .ToListAsync();
-
-            // O gün bu hekimlerin dolu saatleri (tek sorgu)
-            var gunSonu = gunBasi.AddDays(1);
-            var doluRandevular = await _context.Appointments
-                .AsNoTracking()
-                .Where(a => hekimIdleri.Contains(a.VeterinarianId)
-                         && (a.Status == AppointmentStatus.Bekliyor || a.Status == AppointmentStatus.Onaylandi)
-                         && a.StartTime < gunSonu
-                         && a.EndTime > gunBasi)
-                .ToListAsync();
-
-            foreach (var hekim in hekimler)
+            foreach (var hekim in veri.Hekimler)
             {
-                var klinikSaati = klinikSaatleri.FirstOrDefault(w => w.ClinicId == hekim.ClinicId);
-                if (klinikSaati == null || klinikSaati.IsClosed)
-                    continue; // klinik kapalı -> bu hekim için saat yok
-
-                var bosSaatler = new List<DateTime>();
-                var hekiminRandevulari = doluRandevular.Where(a => a.VeterinarianId == hekim.Id).ToList();
-
-                foreach (var musaitlik in hekim.Availabilities.Where(a => a.Day == gun).OrderBy(a => a.StartTime))
-                {
-                    // Hekimin müsaitliği ile kliniğin açık olduğu saatlerin KESİŞİMİ
-                    var pencereBas = musaitlik.StartTime > klinikSaati.OpenTime ? musaitlik.StartTime : klinikSaati.OpenTime;
-                    var pencereBit = musaitlik.EndTime < klinikSaati.CloseTime ? musaitlik.EndTime : klinikSaati.CloseTime;
-
-                    // Aralığı hizmet süresi kadar dilimlere böl: 09:00, 09:30, 10:00 ... (30 dk'lık hizmet için)
-                    var dilimBas = gunBasi + pencereBas.ToTimeSpan();
-                    var pencereSonu = gunBasi + pencereBit.ToTimeSpan();
-
-                    while (dilimBas + sure <= pencereSonu)
-                    {
-                        var dilimBit = dilimBas + sure;
-
-                        var gecmisSaat = dilimBas <= DateTime.Now;
-                        var dolu = hekiminRandevulari.Any(a => dilimBas < a.EndTime && a.StartTime < dilimBit);
-
-                        if (!gecmisSaat && !dolu)
-                            bosSaatler.Add(dilimBas);
-
-                        dilimBas = dilimBit;
-                    }
-                }
-
+                var bosSaatler = BosSaatleriHesapla(hekim, tarih, veri);
                 if (bosSaatler.Any())
                 {
                     sonuc.Add(new HekimUygunSaatleri
@@ -204,6 +144,127 @@ namespace VetKlinik.Services
             }
 
             return sonuc;
+        }
+
+        public async Task<Dictionary<DateOnly, int>> GetMonthlyAvailabilityAsync(int serviceId, int yil, int ay)
+        {
+            var sonuc = new Dictionary<DateOnly, int>();
+            if (ay < 1 || ay > 12 || yil < 2000 || yil > 2100)
+                return sonuc;
+
+            var ayBasi = new DateOnly(yil, ay, 1);
+            var aySonu = ayBasi.AddMonths(1).AddDays(-1);
+
+            // Bütün ay için veriler TEK SEFERDE yüklenir (her gün için ayrı sorgu atılmaz)
+            var veri = await HesapVerisiniYukleAsync(serviceId, ayBasi, aySonu, null);
+
+            for (var gun = ayBasi; gun <= aySonu; gun = gun.AddDays(1))
+            {
+                if (veri == null || gun < DateOnly.FromDateTime(DateTime.Today))
+                {
+                    sonuc[gun] = 0;
+                    continue;
+                }
+
+                // O gün en az bir hekimde boş olan farklı başlangıç saatlerinin sayısı
+                sonuc[gun] = veri.Hekimler
+                    .SelectMany(h => BosSaatleriHesapla(h, gun, veri))
+                    .Distinct()
+                    .Count();
+            }
+
+            return sonuc;
+        }
+
+        // Uygun saat hesabı için gereken veriler (bir gün ya da bir ay için tek seferde yüklenir)
+        private class HesapVerisi
+        {
+            public Service Hizmet { get; init; } = null!;
+            public List<Veterinarian> Hekimler { get; init; } = new();
+            public List<ClinicWorkingHour> KlinikSaatleri { get; init; } = new();
+            public List<Appointment> DoluRandevular { get; init; } = new();
+        }
+
+        private async Task<HesapVerisi?> HesapVerisiniYukleAsync(int serviceId, DateOnly ilkGun, DateOnly sonGun, int? veterinarianId)
+        {
+            var hizmet = await _context.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
+            if (hizmet == null || !hizmet.IsActive || sonGun < DateOnly.FromDateTime(DateTime.Today))
+                return null;
+
+            // Bu hizmeti veren aktif hekimler (servis katmanını tekrar kullanıyoruz)
+            var hekimler = await _vetService.GetByServiceAsync(serviceId);
+            if (veterinarianId.HasValue)
+                hekimler = hekimler.Where(v => v.Id == veterinarianId.Value).ToList();
+            if (!hekimler.Any())
+                return null;
+
+            var hekimIdleri = hekimler.Select(v => v.Id).ToList();
+            var klinikIdleri = hekimler.Select(v => v.ClinicId).Distinct().ToList();
+
+            var klinikSaatleri = await _context.ClinicWorkingHours
+                .AsNoTracking()
+                .Where(w => klinikIdleri.Contains(w.ClinicId))
+                .ToListAsync();
+
+            // Aralıktaki dolu (Bekliyor/Onaylandı) randevular
+            var aralikBasi = ilkGun.ToDateTime(TimeOnly.MinValue);
+            var aralikSonu = sonGun.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            var doluRandevular = await _context.Appointments
+                .AsNoTracking()
+                .Where(a => hekimIdleri.Contains(a.VeterinarianId)
+                         && (a.Status == AppointmentStatus.Bekliyor || a.Status == AppointmentStatus.Onaylandi)
+                         && a.StartTime < aralikSonu
+                         && a.EndTime > aralikBasi)
+                .ToListAsync();
+
+            return new HesapVerisi
+            {
+                Hizmet = hizmet,
+                Hekimler = hekimler,
+                KlinikSaatleri = klinikSaatleri,
+                DoluRandevular = doluRandevular
+            };
+        }
+
+        // Bir hekimin verilen gündeki boş başlangıç saatleri
+        private static List<DateTime> BosSaatleriHesapla(Veterinarian hekim, DateOnly tarih, HesapVerisi veri)
+        {
+            var bosSaatler = new List<DateTime>();
+            var gun = tarih.DayOfWeek;
+
+            var klinikSaati = veri.KlinikSaatleri.FirstOrDefault(w => w.ClinicId == hekim.ClinicId && w.Day == gun);
+            if (klinikSaati == null || klinikSaati.IsClosed)
+                return bosSaatler; // klinik kapalı
+
+            var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
+            var sure = TimeSpan.FromMinutes(veri.Hizmet.DurationMinutes);
+            var hekiminRandevulari = veri.DoluRandevular.Where(a => a.VeterinarianId == hekim.Id).ToList();
+
+            foreach (var musaitlik in hekim.Availabilities.Where(a => a.Day == gun).OrderBy(a => a.StartTime))
+            {
+                // Hekimin müsaitliği ile kliniğin açık olduğu saatlerin KESİŞİMİ
+                var pencereBas = musaitlik.StartTime > klinikSaati.OpenTime ? musaitlik.StartTime : klinikSaati.OpenTime;
+                var pencereBit = musaitlik.EndTime < klinikSaati.CloseTime ? musaitlik.EndTime : klinikSaati.CloseTime;
+
+                // Aralığı hizmet süresi kadar dilimlere böl: 09:00, 09:30, 10:00 ... (30 dk'lık hizmet için)
+                var dilimBas = gunBasi + pencereBas.ToTimeSpan();
+                var pencereSonu = gunBasi + pencereBit.ToTimeSpan();
+
+                while (dilimBas + sure <= pencereSonu)
+                {
+                    var dilimBit = dilimBas + sure;
+
+                    var gecmisSaat = dilimBas <= DateTime.Now;
+                    var dolu = hekiminRandevulari.Any(a => dilimBas < a.EndTime && a.StartTime < dilimBit);
+
+                    if (!gecmisSaat && !dolu)
+                        bosSaatler.Add(dilimBas);
+
+                    dilimBas = dilimBit;
+                }
+            }
+
+            return bosSaatler;
         }
 
         // =====================================================================
@@ -300,11 +361,9 @@ namespace VetKlinik.Services
             if (randevu == null)
                 return IslemSonucu.Hata("Randevu bulunamadı.");
 
-            if (randevu.Status != AppointmentStatus.Onaylandi)
-                return IslemSonucu.Hata("Sadece onaylanmış randevular tamamlanabilir.");
-
-            if (randevu.StartTime.Date > DateTime.Today)
-                return IslemSonucu.Hata("Henüz günü gelmemiş bir randevu tamamlanamaz.");
+            var tamamlanabilir = TamamlanabilirMi(randevu);
+            if (!tamamlanabilir.Basarili)
+                return tamamlanabilir;
 
             if (string.IsNullOrWhiteSpace(not.Diagnosis))
                 return IslemSonucu.Hata("Muayene notunda teşhis zorunludur.");
@@ -350,6 +409,50 @@ namespace VetKlinik.Services
             return sorgu.ToListAsync();
         }
 
+        public IslemSonucu TamamlanabilirMi(Appointment randevu)
+        {
+            if (randevu.Status != AppointmentStatus.Onaylandi)
+                return IslemSonucu.Hata("Sadece onaylanmış randevular tamamlanabilir.");
+
+            if (randevu.StartTime.Date > DateTime.Today)
+                return IslemSonucu.Hata("Henüz günü gelmemiş bir randevu tamamlanamaz.");
+
+            return IslemSonucu.Basari();
+        }
+
+        public Task<List<Appointment>> SearchAsync(RandevuFiltresi filtre)
+        {
+            var sorgu = DetayliSorgu();
+
+            if (filtre.Durum.HasValue)
+                sorgu = sorgu.Where(a => a.Status == filtre.Durum.Value);
+
+            if (filtre.VeterinarianId.HasValue)
+                sorgu = sorgu.Where(a => a.VeterinarianId == filtre.VeterinarianId.Value);
+
+            if (filtre.Baslangic.HasValue)
+            {
+                var bas = filtre.Baslangic.Value.ToDateTime(TimeOnly.MinValue);
+                sorgu = sorgu.Where(a => a.StartTime >= bas);
+            }
+
+            if (filtre.Bitis.HasValue)
+            {
+                var bit = filtre.Bitis.Value.AddDays(1).ToDateTime(TimeOnly.MinValue); // bitiş gününün tamamı dahil
+                sorgu = sorgu.Where(a => a.StartTime < bit);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filtre.Arama))
+            {
+                var aranan = filtre.Arama.Trim();
+                sorgu = sorgu.Where(a => a.Pet!.Name.Contains(aranan)
+                                      || a.Pet.Owner!.FullName.Contains(aranan)
+                                      || a.Pet.Owner.Email!.Contains(aranan));
+            }
+
+            return sorgu.OrderByDescending(a => a.StartTime).ToListAsync();
+        }
+
         public Task<List<Appointment>> GetAllAsync(AppointmentStatus? durum = null)
         {
             var sorgu = DetayliSorgu();
@@ -381,7 +484,7 @@ namespace VetKlinik.Services
         {
             return _context.Appointments
                 .AsNoTracking()
-                .Include(a => a.Pet)
+                .Include(a => a.Pet).ThenInclude(p => p!.Owner)
                 .Include(a => a.Service)
                 .Include(a => a.Veterinarian)
                 .Include(a => a.ExaminationNote);

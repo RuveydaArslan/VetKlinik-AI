@@ -472,3 +472,114 @@ a {
   background: var(--vet-gecis);
   color: #fff;
 }
+
+/* ---------- Randevu takvimi ---------- */
+.randevu-takvimi {
+  max-width: 460px;
+}
+
+.takvim-baslik {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .5rem;
+}
+
+.takvim-izgara {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .35rem;
+}
+
+.takvim-gun-adi {
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #6c757d;
+  padding-bottom: .15rem;
+}
+
+.takvim-gun {
+  aspect-ratio: 1 / 1;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding: 0;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+
+.takvim-gun .gun-no {
+  font-weight: 700;
+}
+
+.takvim-gun .gun-bilgi {
+  font-size: .6rem;
+  opacity: .8;
+}
+
+/* Uygun saat var: açık renk */
+.takvim-gun.musait {
+  background: #ede7fb;
+  border-color: rgba(111, 66, 193, .35);
+  color: var(--vet-lacivert);
+  cursor: pointer;
+}
+
+/* Az yer kaldı (5 veya daha az boş saat) */
+.takvim-gun.az {
+  background: #fff4d6;
+  border-color: #f0c36d;
+  color: #7a5a00;
+  cursor: pointer;
+}
+
+.takvim-gun.musait:hover, .takvim-gun.az:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .25rem .5rem rgba(27, 31, 75, .15);
+}
+
+/* Uygun saat yok / klinik kapalı: koyu renk */
+.takvim-gun.dolu {
+  background: #3b3f5c;
+  color: rgba(255, 255, 255, .55);
+  cursor: not-allowed;
+}
+
+/* Geçmiş günler ve 60 günden sonrası */
+.takvim-gun.pasif {
+  background: transparent;
+  color: #ced4da;
+  cursor: default;
+}
+
+/* Seçili gün */
+.takvim-gun.secili {
+  background: var(--vet-gecis);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 .35rem .8rem rgba(111, 66, 193, .4);
+}
+
+.takvim-lejant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.lejant-kutu {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  margin-right: .25rem;
+}
+
+.lejant-kutu.musait { background: #ede7fb; border: 1px solid rgba(111, 66, 193, .35); }
+.lejant-kutu.az { background: #fff4d6; border: 1px solid #f0c36d; }
+.lejant-kutu.dolu { background: #3b3f5c; }
+.lejant-kutu.secili { background: var(--vet-gecis); }

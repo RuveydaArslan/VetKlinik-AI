@@ -14,6 +14,12 @@ namespace VetKlinik.Services
         // Seçilen gün ve hizmet için hekimlerin boş saatleri (isteğe bağlı tek hekim)
         Task<List<HekimUygunSaatleri>> GetAvailableSlotsAsync(int serviceId, DateOnly tarih, int? veterinarianId = null);
 
+        // Takvim için: verilen ayın her günü kaç boş randevu saati var? (gün -> boş saat sayısı)
+        Task<Dictionary<DateOnly, int>> GetMonthlyAvailabilityAsync(int serviceId, int yil, int ay);
+
+        // Randevu şu an tamamlanabilir mi (muayene notu girilebilir mi)? Kural tek yerde.
+        IslemSonucu TamamlanabilirMi(Appointment randevu);
+
         // ---- Oluşturma ve durum değişiklikleri ----
         Task<IslemSonucu<Appointment>> CreateAsync(RandevuTalebi talep, string userId);       // Üye: her zaman "Bekliyor"
         Task<IslemSonucu> CancelAsync(int id, string userId);                                  // Üye: kendi randevusunu iptal
@@ -25,6 +31,7 @@ namespace VetKlinik.Services
         Task<List<Appointment>> GetForOwnerAsync(string userId, bool sadeceYaklasan = false);
         Task<List<Appointment>> GetForVetAsync(int veterinarianId, bool sadeceYaklasan = false);
         Task<List<Appointment>> GetAllAsync(AppointmentStatus? durum = null);
+        Task<List<Appointment>> SearchAsync(RandevuFiltresi filtre);    // Admin: filtreli liste
         Task<Appointment?> GetByIdForOwnerAsync(int id, string userId);
         Task<Appointment?> GetByIdForStaffAsync(int id, string userId, bool admin);
     }

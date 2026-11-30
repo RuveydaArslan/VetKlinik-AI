@@ -38,7 +38,7 @@
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Services" asp-action="Index">💉 Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Specialties" asp-action="Index">🎓 Uzmanlık Alanları</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">🩺 Veterinerler</a></li>
-                                    <li><span class="dropdown-item disabled">📅 Randevular</span></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Appointments" asp-action="Index">📅 Randevular</a></li>
                                 </ul>
                             </li>
                         }
@@ -51,7 +51,7 @@
                                 <a class="nav-link" asp-area="Vet" asp-controller="Pets" asp-action="Index">Hastalar</a>
                             </li>
                             <li class="nav-item">
-                                <span class="nav-link disabled">Randevularım</span>
+                                <a class="nav-link" asp-area="Vet" asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                         }
                         else if (User.IsInRole(Roles.Uye))

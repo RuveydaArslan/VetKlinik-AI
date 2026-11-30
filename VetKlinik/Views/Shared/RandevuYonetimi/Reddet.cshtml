@@ -1,0 +1,28 @@
+﻿@model Appointment
+@{
+    ViewData["Title"] = "Randevuyu Reddet";
+}
+
+<h1 class="h3 text-danger fw-bold mb-4">Randevuyu Reddet</h1>
+
+<div class="card border-0 shadow-sm form-card">
+    <div class="card-body">
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Hasta</dt><dd class="col-sm-8">@Model.Pet?.Name (@Model.Pet?.Owner?.FullName)</dd>
+            <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Service?.Name</dd>
+            <dt class="col-sm-4">Tarih / Saat</dt><dd class="col-sm-8">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") – @Model.EndTime.ToString("HH:mm")</dd>
+            <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName</dd>
+        </dl>
+
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label for="neden" class="form-label">Red nedeni <span class="text-muted small">(isteğe bağlı, hayvan sahibine gösterilir)</span></label>
+                <textarea id="neden" name="neden" class="form-control" rows="3" maxlength="300"
+                          placeholder="ör. Hekim o saatte acil bir operasyonda olacak, lütfen başka bir saat seçin."></textarea>
+            </div>
+            <p class="small text-muted">Reddedilen randevunun saati tekrar boşa çıkar ve başka hayvan sahipleri seçebilir.</p>
+            <button type="submit" class="btn btn-danger">Reddet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
