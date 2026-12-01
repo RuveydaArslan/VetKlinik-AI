@@ -1,4 +1,7 @@
 ﻿using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +47,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // API isteklerinde giriş sayfasına YÖNLENDİRME yapma; doğru HTTP durum kodunu döndür:
+    // giriş yapılmamış -> 401 Unauthorized, yetkisi yok -> 403 Forbidden
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Servis katmanı: iş kuralları tek yerde yazılır.
@@ -57,6 +79,7 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -73,6 +96,37 @@ builder.Services.AddControllersWithViews(options =>
     m.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
     m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı bir sayı olmalıdır.");
     m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alan bir sayı olmalıdır.");
+})
+.AddJsonOptions(o =>
+{
+    // API JSON cevapları: Türkçe karakterler kaçış koduna (\u00FC) çevrilmesin, enum'lar metin olarak yazılsın
+    o.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+})
+.ConfigureApiBehaviorOptions(o =>
+{
+    // [ApiController] otomatik doğrulama hatası (400) başlığını Türkçeleştir
+    o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var detay = new Microsoft.AspNetCore.Mvc.ValidationProblemDetails(ctx.ModelState)
+        {
+            Title = "Gönderilen veriler geçersiz.",
+            Status = StatusCodes.Status400BadRequest
+        };
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(detay);
+    };
+});
+
+// REST API dokümantasyonu (OpenAPI): /openapi/v1.json
+builder.Services.AddOpenApi(o =>
+{
+    o.AddDocumentTransformer((belge, baglam, iptal) =>
+    {
+        belge.Info.Title = "VetKlinik REST API";
+        belge.Info.Description = "Veteriner Kliniği Randevu ve Hasta Takip Sistemi — hekimler, uygun saatler, aşı takvimi, randevular ve hizmet bazlı ciro raporu. " +
+                                 "Yetki gerektiren uçlar için önce siteye giriş yapın (aynı tarayıcı çerezi kullanılır).";
+        return Task.CompletedTask;
+    });
 });
 
 var app = builder.Build();
@@ -125,5 +179,20 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// REST API controller'ları ([Route("api/...")] ile tanımlı)
+app.MapControllers();
+
+// API dokümantasyonu ve test arayüzü (sadece geliştirme ortamında)
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();   // /openapi/v1.json
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/openapi/v1.json", "VetKlinik API v1");
+        o.RoutePrefix = "swagger";    // /swagger adresinden açılır
+        o.DocumentTitle = "VetKlinik API";
+    });
+}
 
 app.Run();

@@ -1,0 +1,33 @@
+# VetKlinik REST API örnek istekleri
+# Visual Studio'da istek satırının üstündeki "İstek gönder" (Send request) linkine tıklayın.
+# NOT: [Authorize] olan uçlar tarayıcı çerezi ister. Kolay test için uygulamayı çalıştırıp
+#      giriş yaptıktan sonra aynı tarayıcıda /swagger sayfasını kullanın.
+
+@host = https://localhost:7017
+
+### 1) Tüm veteriner hekimler (herkese açık)
+GET {{host}}/api/vets
+
+### 2) LINQ filtreleme: uzmanlığı "Cerrahi" olan hekimler
+GET {{host}}/api/vets?uzmanlik=Cerrahi
+
+### 3) Belirli bir tarihte, seçilen hizmet için uygun hekimler (giriş gerekir)
+GET {{host}}/api/vets/available?serviceId=2&date=2026-12-10
+
+### 4) Evcil hayvanın aşı geçmişi ve yaklaşan aşıları (giriş gerekir; üye sadece kendi hayvanı)
+GET {{host}}/api/pets/1/vaccinations
+
+### 5) Hizmet türüne göre randevu sayısı ve ciro raporu (sadece Admin)
+GET {{host}}/api/reports/services?baslangic=2026-11-01&bitis=2026-12-31
+
+### 6) Randevu oluştur (sadece Üye)
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "petId": 1,
+  "veterinarianId": 1,
+  "serviceId": 2,
+  "startTime": "2026-12-10T14:00:00",
+  "ownerNote": "API üzerinden oluşturuldu"
+}

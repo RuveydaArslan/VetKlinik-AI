@@ -121,8 +121,9 @@
         $(function () {
             var $hayvan = $("#PetId"), $hizmet = $("#ServiceId"), $tarih = $("#Tarih");
             var $vet = $("#VeterinarianId"), $saat = $("#Saat"), $alan = $("#saatAlani");
-            var uygunSaatlerUrl = "@Url.Action("UygunSaatler")";
-            var gunlukUygunlukUrl = "@Url.Action("GunlukUygunluk")";
+            // AJAX çağrıları REST API uçlarına yapılır (Controllers/Api/VetsController)
+            var uygunSaatlerUrl = "/api/vets/available";
+            var gunlukUygunlukUrl = "/api/vets/available-days";
 
             // ================= TAKVİM =================
             // Günler, seçilen hizmet için hekimlerin boş saatlerine göre renklendirilir:
@@ -147,7 +148,7 @@
                 }
                 $takvim.html('<div class="text-center py-4"><div class="spinner-border text-secondary" role="status"></div></div>');
 
-                $.getJSON(gunlukUygunlukUrl, { serviceId: hizmetId, yil: gosterilenAy.getFullYear(), ay: gosterilenAy.getMonth() + 1 })
+                $.getJSON(gunlukUygunlukUrl, { serviceId: hizmetId, year: gosterilenAy.getFullYear(), month: gosterilenAy.getMonth() + 1 })
                     .done(takvimiCiz)
                     .fail(function () { $takvim.html('<div class="alert alert-danger mb-0">Takvim yüklenemedi.</div>'); });
             }
@@ -236,7 +237,7 @@
 
                 $alan.html('<div class="text-center py-3"><div class="spinner-border text-secondary" role="status"></div></div>');
 
-                $.getJSON(uygunSaatlerUrl, { serviceId: hizmetId, tarih: tarih })
+                $.getJSON(uygunSaatlerUrl, { serviceId: hizmetId, date: tarih })
                     .done(function (hekimler) { saatleriCiz(hekimler); })
                     .fail(function () {
                         $alan.html('<div class="alert alert-danger mb-0">Uygun saatler alınamadı. Lütfen tekrar deneyin.</div>');

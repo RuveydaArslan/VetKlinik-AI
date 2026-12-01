@@ -85,40 +85,6 @@ namespace VetKlinik.Controllers
             return View(vm);
         }
 
-        // GET: /Appointments/UygunSaatler?serviceId=1&tarih=2026-12-05
-        // jQuery AJAX ile çağrılır; seçilen gün ve hizmet için boş hekim/saatleri JSON olarak döner.
-        [HttpGet]
-        public async Task<IActionResult> UygunSaatler(int serviceId, DateOnly tarih)
-        {
-            var hekimler = await _randevuService.GetAvailableSlotsAsync(serviceId, tarih);
-
-            return Json(hekimler.Select(h => new
-            {
-                veterinarianId = h.VeterinarianId,
-                hekimAdi = h.HekimAdi,
-                saatler = h.BosSaatler.Select(s => s.ToString("HH:mm"))
-            }));
-        }
-
-        // GET: /Appointments/GunlukUygunluk?serviceId=1&yil=2026&ay=12
-        // Takvim için jQuery AJAX ile çağrılır: ayın her günü için boş randevu saati sayısı.
-        // Randevu alınabilecek pencere: bugün ile 60 gün sonrası arası.
-        [HttpGet]
-        public async Task<IActionResult> GunlukUygunluk(int serviceId, int yil, int ay)
-        {
-            var bugun = DateOnly.FromDateTime(DateTime.Today);
-            var sonGun = bugun.AddDays(60);
-
-            var gunler = await _randevuService.GetMonthlyAvailabilityAsync(serviceId, yil, ay);
-
-            return Json(gunler.Select(g => new
-            {
-                tarih = g.Key.ToString("yyyy-MM-dd"),
-                bosSaat = (g.Key < bugun || g.Key > sonGun) ? 0 : g.Value,
-                secilebilir = g.Key >= bugun && g.Key <= sonGun
-            }));
-        }
-
         // GET: /Appointments/Iptal/5  -> onay sayfası
         public async Task<IActionResult> Iptal(int id)
         {

@@ -8,6 +8,9 @@ namespace VetKlinik.Services
         Task<List<Veterinarian>> GetAllAsync(bool sadeceAktif = false);
         Task<Veterinarian?> GetByIdAsync(int id);
 
+        // API: uzmanlık adı ve/veya verilen hizmete göre LINQ ile filtrelenmiş liste
+        Task<List<Veterinarian>> SearchAsync(string? uzmanlik, int? hizmetId, bool sadeceAktif);
+
         // Giriş yapan Veteriner kullanıcısının hekim kaydı
         Task<Veterinarian?> GetByUserIdAsync(string userId);
 

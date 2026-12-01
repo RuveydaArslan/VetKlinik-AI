@@ -30,6 +30,30 @@ namespace VetKlinik.Services
                 .ToListAsync();
         }
 
+        public Task<List<Veterinarian>> SearchAsync(string? uzmanlik, int? hizmetId, bool sadeceAktif)
+        {
+            var sorgu = _context.Veterinarians
+                .AsNoTracking()
+                .Include(v => v.Clinic)
+                .Include(v => v.Specialties)
+                .Include(v => v.Services)
+                .AsQueryable();
+
+            if (sadeceAktif)
+                sorgu = sorgu.Where(v => v.IsActive);
+
+            if (!string.IsNullOrWhiteSpace(uzmanlik))
+            {
+                var aranan = uzmanlik.Trim();
+                sorgu = sorgu.Where(v => v.Specialties.Any(s => s.Name.Contains(aranan)));
+            }
+
+            if (hizmetId.HasValue)
+                sorgu = sorgu.Where(v => v.Services.Any(s => s.Id == hizmetId.Value));
+
+            return sorgu.OrderBy(v => v.FullName).ToListAsync();
+        }
+
         public Task<Veterinarian?> GetByIdAsync(int id)
         {
             return _context.Veterinarians
