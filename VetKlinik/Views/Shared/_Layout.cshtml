@@ -24,16 +24,20 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        @* Ana sayfadaki bölümlere kayan linkler (asp-fragment -> /#hizmetler). Başka bir sayfadayken önce ana sayfaya gider. *@
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetlerimiz</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimlerimiz</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="iletisim">İletişim</a>
-                        </li>
+                        @* Ana sayfadaki bölümlere kayan linkler: sadece giriş yapmamış ziyaretçilere gösterilir.
+                           Üye, Veteriner ve Admin menülerinde görünmez. *@
+                        @if (!(User.Identity?.IsAuthenticated ?? false))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetlerimiz</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimlerimiz</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="iletisim">İletişim</a>
+                            </li>
+                        }
 
                         @* ---------- Rol bazlı menü ---------- *@
                         @if (User.IsInRole(Roles.Admin))
