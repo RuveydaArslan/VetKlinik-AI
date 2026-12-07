@@ -1,0 +1,87 @@
+﻿@model List<McpAnahtari>
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı (MCP)";
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-0 text-vet fw-bold">🤖 Yapay Zekâ Asistanı (MCP)</h1>
+    <p class="text-muted mb-0">Claude Desktop, VS Code gibi bir yapay zekâ asistanını VetKlinik hesabınıza bağlayın.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h6 fw-bold text-vet">Neler yapabilirsiniz?</h2>
+                <p class="small text-muted mb-2">Anahtarınızla bağlanan asistan sizin adınıza şunları yapabilir:</p>
+                <ul class="small mb-0">
+                    <li><em>"Pamuk'un bir sonraki aşısı ne zaman?"</em> → <code>asi_takvimi</code></li>
+                    <li><em>"Yarın aşı için boş saat var mı?"</em> → <code>uygun_saatler</code></li>
+                    <li><em>"Pamuk için perşembe 14:00'e randevu al."</em> → <code>randevu_olustur</code></li>
+                    <li><em>"Randevularım neler?"</em> → <code>randevularim</code></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 fw-bold text-vet">Yeni anahtar oluştur</h2>
+                <form asp-action="Olustur" method="post">
+                    <label for="ad" class="form-label small">Anahtar adı (hangi asistan için olduğunu hatırlamanız için)</label>
+                    <input id="ad" name="ad" class="form-control mb-2" maxlength="50" required placeholder="ör. Claude Desktop" />
+                    <button type="submit" class="btn btn-vet w-100">🔑 MCP Anahtarı Oluştur</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Anahtar yalnızca bir kez gösterilir. Kimseyle paylaşmayın; ele geçtiğini düşünürseniz iptal edin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Anahtarlarım</div>
+            <div class="card-body p-0">
+                @if (!Model.Any())
+                {
+                    <p class="text-muted p-3 mb-0">Henüz anahtar oluşturmadınız.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Ad</th><th>Anahtar</th><th>Oluşturulma</th><th>Son Kullanım</th><th>Durum</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var k in Model)
+                                {
+                                    <tr class="@(k.Aktif ? "" : "text-muted")">
+                                        <td class="fw-semibold">@k.Ad</td>
+                                        <td><code>@k.OnEk…</code></td>
+                                        <td class="small">@k.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td class="small">@(k.SonKullanim?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                        <td>
+                                            @if (k.Aktif) { <span class="badge bg-success">Aktif</span> }
+                                            else { <span class="badge bg-secondary">İptal</span> }
+                                        </td>
+                                        <td class="text-end">
+                                            @if (k.Aktif)
+                                            {
+                                                <form asp-action="IptalEt" asp-route-id="@k.Id" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Bu anahtar iptal edilsin mi? Bu anahtarla bağlanan asistanlar erişimini kaybeder.');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="card-footer bg-white small text-muted">
+                MCP adresi: <code>@ViewBag.McpUrl</code>
+            </div>
+        </div>
+    </div>
+</div>

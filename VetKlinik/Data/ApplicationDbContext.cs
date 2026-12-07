@@ -25,6 +25,7 @@ namespace VetKlinik.Data
         public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
         public DbSet<ExaminationNote> ExaminationNotes => Set<ExaminationNote>();
+        public DbSet<McpAnahtari> McpAnahtarlari => Set<McpAnahtari>();
 
         // Attribute'larla ifade edilemeyen ayarlar (ilişkiler, silme davranışları, indeksler) burada yapılır
         protected override void OnModelCreating(ModelBuilder builder)
@@ -161,6 +162,19 @@ namespace VetKlinik.Data
                 .HasOne(n => n.Appointment)
                 .WithOne(a => a.ExaminationNote)
                 .HasForeignKey<ExaminationNote>(n => n.AppointmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ---------- MCP Anahtarı ----------
+            // Gelen anahtarın hash'i ile hızlı ve tekil arama yapılır
+            builder.Entity<McpAnahtari>()
+                .HasIndex(k => k.AnahtarHash)
+                .IsUnique();
+
+            // Kullanıcı silinirse anahtarları da silinsin
+            builder.Entity<McpAnahtari>()
+                .HasOne(k => k.User)
+                .WithMany()
+                .HasForeignKey(k => k.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

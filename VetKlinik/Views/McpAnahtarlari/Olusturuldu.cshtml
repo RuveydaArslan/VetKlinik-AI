@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "MCP Anahtarınız";
+    var anahtar = (string)ViewBag.Anahtar;
+    var url = (string)ViewBag.McpUrl;
+}
+
+<h1 class="h3 text-vet fw-bold mb-1">🔑 MCP anahtarınız oluşturuldu</h1>
+<p class="text-muted mb-4">"@ViewBag.Ad" · Bu anahtar <strong>bir daha gösterilmeyecek</strong>. Şimdi kopyalayıp güvenli bir yere kaydedin.</p>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <label class="form-label small fw-semibold">Anahtar</label>
+        <div class="input-group">
+            <input id="anahtar" class="form-control font-monospace" value="@anahtar" readonly />
+            <button class="btn btn-vet" type="button" data-kopyala="#anahtar">Kopyala</button>
+        </div>
+        <label class="form-label small fw-semibold mt-3">MCP adresi</label>
+        <div class="input-group">
+            <input id="mcpUrl" class="form-control font-monospace" value="@url" readonly />
+            <button class="btn btn-outline-secondary" type="button" data-kopyala="#mcpUrl">Kopyala</button>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 fw-bold text-vet mb-3">Asistanınızı bağlayın</h2>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body small">
+                <div class="fw-semibold mb-2">MCP Inspector (test)</div>
+                <ol class="ps-3 mb-0">
+                    <li>Terminalde: <code>npx @@modelcontextprotocol/inspector</code></li>
+                    <li>Transport: <strong>Streamable HTTP</strong></li>
+                    <li>URL: <code>@url</code></li>
+                    <li>Authentication / Headers bölümüne:<br /><code>Authorization: Bearer @anahtar.Substring(0, 10)…</code></li>
+                    <li>Connect → Tools → List Tools</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body small">
+                <div class="fw-semibold mb-2">VS Code (<code>.vscode/mcp.json</code>)</div>
+<pre class="kod-blok mb-0">{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@url",
+      "headers": {
+        "Authorization": "Bearer @anahtar"
+      }
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body small">
+                <div class="fw-semibold mb-2">Claude Desktop (<code>claude_desktop_config.json</code>)</div>
+<pre class="kod-blok mb-0">{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": [
+        "mcp-remote", "@url",
+        "--header",
+        "Authorization: Bearer @anahtar"
+      ]
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-4">Anahtarlarıma Dön</a>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll("[data-kopyala]").forEach(function (b) {
+            b.addEventListener("click", function () {
+                var alan = document.querySelector(b.dataset.kopyala);
+                navigator.clipboard.writeText(alan.value).then(function () {
+                    var eski = b.textContent;
+                    b.textContent = "Kopyalandı ✓";
+                    setTimeout(function () { b.textContent = eski; }, 1500);
+                });
+            });
+        });
+    </script>
+}

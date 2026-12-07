@@ -583,3 +583,14 @@ a {
 .lejant-kutu.az { background: #fff4d6; border: 1px solid #f0c36d; }
 .lejant-kutu.dolu { background: #3b3f5c; }
 .lejant-kutu.secili { background: var(--vet-gecis); }
+
+/* ---------- Kod örnekleri (MCP bağlantı ayarları) ---------- */
+.kod-blok {
+  background: #1e1f3b;
+  color: #e6e1ff;
+  border-radius: .5rem;
+  padding: .75rem;
+  font-size: .75rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

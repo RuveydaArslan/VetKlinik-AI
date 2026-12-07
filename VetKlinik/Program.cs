@@ -5,7 +5,9 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -80,6 +82,21 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IMcpAnahtarService, McpAnahtarService>();
+
+// MCP ucu için ek kimlik doğrulama şeması: "Authorization: Bearer vk_..." (Mcp/McpAnahtarKimlikDogrulama.cs)
+// Sitenin geri kalanı Identity çerezini kullanmaya devam eder.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarKimlikDogrulama>(McpAnahtarKimlikDogrulama.SemaAdi, null);
+
+// MCP politikası: SADECE MCP anahtarı şemasıyla doğrulanmış ve Üye rolündeki kullanıcılar
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy("McpPolitikasi", p => p
+        .AddAuthenticationSchemes(McpAnahtarKimlikDogrulama.SemaAdi)
+        .RequireAuthenticatedUser()
+        .RequireRole(Roles.Uye));
+});
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -199,7 +216,8 @@ app.MapControllerRoute(
 app.MapControllers();
 
 // MCP ucu: http(s)://localhost:.../mcp
-app.MapMcp("/mcp");
+// Yetkilendirme ile korunur: geçerli bir MCP anahtarı olmadan 401, Üye değilse 403 döner.
+app.MapMcp("/mcp").RequireAuthorization("McpPolitikasi");
 
 // API dokümantasyonu ve test arayüzü (sadece geliştirme ortamında)
 if (app.Environment.IsDevelopment())
