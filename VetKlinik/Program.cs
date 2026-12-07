@@ -37,6 +37,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
     // Aynı e-posta ile iki hesap açılamasın
     options.User.RequireUniqueEmail = true;
+
+    // Kaba kuvvet (brute-force) saldırısına karşı: 5 hatalı şifre denemesinde hesap 5 dakika kilitlensin
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.AllowedForNewUsers = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()       // kullanıcı/rol verisini bu DbContext'te sakla
 .AddDefaultTokenProviders()                             // şifre sıfırlama vb. için token üreticileri
@@ -173,6 +178,22 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Güvenlik başlıkları (her cevaba eklenir)
+app.Use(async (context, next) =>
+{
+    var h = context.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";                    // tarayıcı dosya türünü tahmin etmesin
+    h["X-Frame-Options"] = "DENY";                              // site başka sitelerde iframe içinde açılamasın (clickjacking)
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";   // başka sitelere tam adres sızmasın
+    await next();
+});
+
+// 404, 403 gibi gövdesiz hata cevapları için Türkçe sayfa (/Home/Durum/404).
+// API (/api) ve MCP (/mcp) istekleri HARİÇ: onlar durum kodunu ve JSON'u olduğu gibi döndürmeli.
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 
 // HTTPS yönlendirmesi: /mcp HARİÇ.
 // MCP Inspector gibi Node.js tabanlı istemciler geliştirme sertifikasına güvenmediği için

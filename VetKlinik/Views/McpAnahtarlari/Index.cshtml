@@ -26,7 +26,7 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <h2 class="h6 fw-bold text-vet">Yeni anahtar oluştur</h2>
-                <form asp-action="Olustur" method="post">
+                <form asp-action="Olustur" method="post" novalidate>
                     <label for="ad" class="form-label small">Anahtar adı (hangi asistan için olduğunu hatırlamanız için)</label>
                     <input id="ad" name="ad" class="form-control mb-2" maxlength="50" required placeholder="ör. Claude Desktop" />
                     <button type="submit" class="btn btn-vet w-100">🔑 MCP Anahtarı Oluştur</button>
@@ -67,7 +67,7 @@
                                             @if (k.Aktif)
                                             {
                                                 <form asp-action="IptalEt" asp-route-id="@k.Id" method="post" class="d-inline"
-                                                      onsubmit="return confirm('Bu anahtar iptal edilsin mi? Bu anahtarla bağlanan asistanlar erişimini kaybeder.');">
+                                                      onsubmit="return confirm('Bu anahtar iptal edilsin mi? Bu anahtarla bağlanan asistanlar erişimini kaybeder.');" novalidate>
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
                                                 </form>
                                             }

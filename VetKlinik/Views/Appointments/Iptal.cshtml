@@ -16,7 +16,7 @@
             <dt class="col-sm-4">Durum</dt><dd class="col-sm-8"><span class="badge @Model.Status.RozetSinifi()">@Model.Status.GorunenAd()</span></dd>
         </dl>
         <p class="small text-muted">İptal edilen randevunun saati başka hayvan sahiplerinin seçimine açılır.</p>
-        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post">
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" novalidate>
             <button type="submit" class="btn btn-danger">Evet, İptal Et</button>
             <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
         </form>

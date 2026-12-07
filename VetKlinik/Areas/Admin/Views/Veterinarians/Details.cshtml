@@ -44,7 +44,7 @@
                                         <div class="d-flex align-items-center justify-content-between py-1">
                                             <span>@a.StartTime.ToString("HH:mm") – @a.EndTime.ToString("HH:mm")</span>
                                             <form asp-action="DeleteAvailability" method="post" class="d-inline"
-                                                  onsubmit="return confirm('Bu müsaitlik aralığı silinsin mi?');">
+                                                  onsubmit="return confirm('Bu müsaitlik aralığı silinsin mi?');" novalidate>
                                                 <input type="hidden" name="id" value="@a.Id" />
                                                 <input type="hidden" name="veterinarianId" value="@Model.Id" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
@@ -64,7 +64,7 @@
             <div class="card-body">
                 <p class="small text-muted">Aralık, kliniğin o günkü çalışma saatleri içinde olmalı ve aynı gündeki başka bir aralıkla çakışmamalıdır.
                     Hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
-                <form asp-action="AddAvailability" method="post" class="row g-2 align-items-end">
+                <form asp-action="AddAvailability" method="post" class="row g-2 align-items-end" novalidate>
                     <input type="hidden" name="VeterinarianId" value="@Model.Id" />
                     <div class="col-sm-4">
                         <label class="form-label small">Gün</label>

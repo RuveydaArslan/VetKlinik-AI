@@ -14,7 +14,7 @@
 
 @if (onaylanabilir)
 {
-    <form asp-controller="Appointments" asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline">
+    <form asp-controller="Appointments" asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline" novalidate>
         <input type="hidden" name="donusUrl" value="@donusUrl" />
         <button type="submit" class="btn btn-sm btn-success" title="Onayla">✓ Onayla</button>
     </form>

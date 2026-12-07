@@ -19,7 +19,7 @@
             bunun yerine veterineri <strong>pasif</strong> yapabilirsiniz. Giriş hesabı silinmez, sadece bağlantı kalkar.
         </div>
 
-        <form asp-action="Delete" method="post">
+        <form asp-action="Delete" method="post" novalidate>
             <input type="hidden" asp-for="Id" />
             <button type="submit" class="btn btn-danger">Evet, Sil</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

@@ -24,6 +24,16 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
+                        @* Ana sayfadaki bölümlere kayan linkler (asp-fragment -> /#hizmetler). Başka bir sayfadayken önce ana sayfaya gider. *@
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetlerimiz</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimlerimiz</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="iletisim">İletişim</a>
+                        </li>
 
                         @* ---------- Rol bazlı menü ---------- *@
                         @if (User.IsInRole(Roles.Admin))
@@ -89,7 +99,8 @@
 
     <footer class="footer footer-vet">
         <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            &copy; 2026 · 🐾 VetKlinik · Veteriner Kliniği Randevu ve Hasta Takip Sistemi ·
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

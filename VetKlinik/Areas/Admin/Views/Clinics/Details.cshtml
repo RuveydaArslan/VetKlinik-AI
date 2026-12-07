@@ -47,7 +47,7 @@
                                     @if (saat != null)
                                     {
                                         <form asp-action="DeleteWorkingHour" method="post" class="d-inline"
-                                              onsubmit="return confirm('@gun.TurkceAd() günü çalışma saati silinsin mi?');">
+                                              onsubmit="return confirm('@gun.TurkceAd() günü çalışma saati silinsin mi?');" novalidate>
                                             <input type="hidden" name="id" value="@saat.Id" />
                                             <input type="hidden" name="clinicId" value="@Model.Id" />
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
@@ -66,7 +66,7 @@
             <div class="card-header bg-white fw-semibold">Çalışma Saati Ekle / Güncelle</div>
             <div class="card-body">
                 <p class="small text-muted">Seçilen gün için kayıt varsa güncellenir, yoksa eklenir.</p>
-                <form asp-action="SaveWorkingHour" method="post" class="row g-2 align-items-end">
+                <form asp-action="SaveWorkingHour" method="post" class="row g-2 align-items-end" novalidate>
                     <input type="hidden" name="ClinicId" value="@Model.Id" />
                     <div class="col-sm-3">
                         <label class="form-label small">Gün</label>

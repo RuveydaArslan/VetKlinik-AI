@@ -41,7 +41,7 @@ namespace VetKlinik.Controllers
 
             // Kullanıcı adı olarak e-postayı kullanıyoruz
             var sonuc = await _signInManager.PasswordSignInAsync(
-                model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+                model.Email, model.Password, model.RememberMe, lockoutOnFailure: true); // hatalı denemeler sayılır
 
             if (sonuc.Succeeded)
             {
@@ -60,6 +60,12 @@ namespace VetKlinik.Controllers
                     }
                 }
                 return YerelAdreseDon(returnUrl);
+            }
+
+            if (sonuc.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Çok fazla hatalı deneme yapıldı. Hesabınız güvenlik nedeniyle 5 dakika kilitlendi.");
+                return View(model);
             }
 
             ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");

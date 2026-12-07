@@ -1,6 +1,27 @@
 ﻿@{
     ViewData["Title"] = "Gizlilik Politikası";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Bu sayfada sitenin gizlilik politikası yer alacaktır.</p>
+<div class="card border-0 shadow-sm" style="max-width: 860px">
+    <div class="card-body p-4">
+        <h1 class="h3 fw-bold text-vet mb-3">Gizlilik Politikası</h1>
+        <p class="text-muted small">Bu metin Web Programlama dersi projesi kapsamında örnek olarak hazırlanmıştır.</p>
+
+        <h2 class="h6 fw-bold mt-4">Hangi verileri tutuyoruz?</h2>
+        <ul class="small">
+            <li>Hesap bilgileri: ad soyad, e-posta adresi ve şifrenizin geri döndürülemez özeti (şifre düz metin olarak saklanmaz).</li>
+            <li>Evcil hayvan bilgileri: ad, tür, ırk, doğum tarihi, kilo ve isteğe bağlı fotoğraf.</li>
+            <li>Sağlık kayıtları: aşı kayıtları, randevular ve hekimlerin muayene notları.</li>
+        </ul>
+
+        <h2 class="h6 fw-bold mt-4">Verilerinize kimler erişebilir?</h2>
+        <ul class="small">
+            <li>Evcil hayvanlarınızı ve randevularınızı yalnızca siz, randevunuzla ilgilenen veteriner hekim ve klinik yöneticisi görebilir.</li>
+            <li>Diğer üyeler hiçbir şekilde sizin kayıtlarınıza erişemez.</li>
+        </ul>
+
+        <h2 class="h6 fw-bold mt-4">Yapay zekâ asistanı (MCP)</h2>
+        <p class="small">Bir yapay zekâ asistanını hesabınıza bağlamak için oluşturduğunuz anahtarlar yalnızca özet (hash) olarak saklanır.
+            Asistan sadece sizin verilerinize erişebilir. Anahtarlarınızı istediğiniz an "Asistan (MCP)" sayfasından iptal edebilirsiniz.</p>
+    </div>
+</div>

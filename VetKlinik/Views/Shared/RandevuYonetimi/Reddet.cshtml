@@ -14,7 +14,7 @@
             <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Veterinarian?.Title @Model.Veterinarian?.FullName</dd>
         </dl>
 
-        <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" novalidate>
             <div class="mb-3">
                 <label for="neden" class="form-label">Red nedeni <span class="text-muted small">(isteğe bağlı, hayvan sahibine gösterilir)</span></label>
                 <textarea id="neden" name="neden" class="form-control" rows="3" maxlength="300"

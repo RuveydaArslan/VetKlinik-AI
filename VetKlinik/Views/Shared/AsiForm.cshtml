@@ -10,7 +10,7 @@
 <div class="card border-0 shadow-sm form-card">
     <div class="card-body p-4">
         @* action belirtilmedi: form, açıldığı adrese (Create veya Edit) POST edilir *@
-        <form method="post">
+        <form method="post" novalidate>
             <input type="hidden" asp-for="PetId" />
             @if (duzenleme)
             {

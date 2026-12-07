@@ -1,14 +1,159 @@
-﻿@{
+﻿@model VetKlinik.ViewModels.AnaSayfaViewModel
+@{
     ViewData["Title"] = "Ana Sayfa";
+    var k = Model.Klinik;
+
+    // Hizmet adına göre simge
+    string Simge(string ad) => ad.ToLower(new System.Globalization.CultureInfo("tr-TR")) switch
+    {
+        var a when a.Contains("aşı") => "💉",
+        var a when a.Contains("kısır") => "🏥",
+        var a when a.Contains("diş") => "🦷",
+        var a when a.Contains("tıraş") || a.Contains("bakım") => "✂️",
+        var a when a.Contains("dermato") => "🔬",
+        _ => "🩺"
+    };
 }
 
-<section class="hero-vet text-center text-white">
+<!-- Karşılama -->
+<section class="hero-vet text-center text-white mb-5">
     <div class="display-3 mb-2">🐾</div>
-    <h1 class="fw-bold">VetKlinik'e Hoş Geldiniz</h1>
+    <h1 class="fw-bold">@(k?.Name ?? "VetKlinik")</h1>
     <p class="lead mb-4">Evcil dostlarınızın sağlığı için randevu, aşı ve muayene takibi tek yerde.</p>
     @if (!User.Identity!.IsAuthenticated)
     {
         <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg text-vet fw-semibold me-2">Hemen Üye Ol</a>
         <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Giriş Yap</a>
     }
+    else if (User.IsInRole(Roles.Uye))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light btn-lg text-vet fw-semibold me-2">📅 Randevu Al</a>
+        <a asp-controller="Panel" asp-action="Index" class="btn btn-outline-light btn-lg">Panelim</a>
+    }
+    else if (User.IsInRole(Roles.Veteriner))
+    {
+        <a asp-area="Vet" asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg text-vet fw-semibold">Veteriner Paneli</a>
+    }
+    else if (User.IsInRole(Roles.Admin))
+    {
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg text-vet fw-semibold">Yönetim Paneli</a>
+    }
 </section>
+
+<!-- Neler sunuyoruz -->
+<section class="mb-5">
+    <div class="row g-3 text-center">
+        <div class="col-6 col-lg-3">
+            <div class="ozellik-karti"><div class="ozellik-simge">📅</div><h3 class="h6 fw-bold">Online Randevu</h3>
+                <p class="small text-muted mb-0">Hekimin müsait saatlerini takvimde görün, çakışma olmadan randevu alın.</p></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ozellik-karti"><div class="ozellik-simge">💉</div><h3 class="h6 fw-bold">Aşı Takibi</h3>
+                <p class="small text-muted mb-0">Yaklaşan ve geciken aşılar renkli uyarılarla karşınızda.</p></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ozellik-karti"><div class="ozellik-simge">📋</div><h3 class="h6 fw-bold">Muayene Geçmişi</h3>
+                <p class="small text-muted mb-0">Her muayenenin teşhis ve tedavi notları hayvanınızın sayfasında.</p></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ozellik-karti"><div class="ozellik-simge">🤖</div><h3 class="h6 fw-bold">Yapay Zekâ Asistanı</h3>
+                <p class="small text-muted mb-0">"Pamuk'un bir sonraki aşısı ne zaman?" diye asistanınıza sorun (MCP).</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Hizmetler -->
+@if (Model.Hizmetler.Any())
+{
+    <section id="hizmetler" class="mb-5 bolum">
+        <h2 class="h4 fw-bold text-vet mb-3">Hizmetlerimiz</h2>
+        <div class="row g-3">
+            @foreach (var h in Model.Hizmetler)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100 hizmet-karti">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start justify-content-between mb-2">
+                                <div class="hizmet-simge">@Simge(h.Name)</div>
+                                <span class="badge bg-vet fs-6">@h.Price.ToString("N0") ₺</span>
+                            </div>
+                            <h3 class="h6 fw-bold mb-1">@h.Name</h3>
+                            <p class="small text-muted mb-2">@h.Description</p>
+                            <span class="small text-muted">⏱ @h.DurationMinutes dakika</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Hekimler -->
+@if (Model.Hekimler.Any())
+{
+    <section id="hekimler" class="mb-5 bolum">
+        <h2 class="h4 fw-bold text-vet mb-3">Hekimlerimiz</h2>
+        <div class="row g-3">
+            @foreach (var v in Model.Hekimler)
+            {
+                var basHarfler = string.Concat(v.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex">
+                            <div class="hekim-avatar me-3">@basHarfler</div>
+                            <div>
+                                <h3 class="h6 fw-bold mb-0">@v.Title @v.FullName</h3>
+                                <div class="mb-2">
+                                    @foreach (var u in v.Specialties.OrderBy(s => s.Name))
+                                    {
+                                        <span class="badge rounded-pill bg-light text-dark border me-1 mb-1">@u.Name</span>
+                                    }
+                                </div>
+                                <p class="small text-muted mb-0">@v.Biography</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Çalışma saatleri ve iletişim -->
+@if (k != null)
+{
+    <section id="iletisim" class="mb-4 bolum">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">🕘 Çalışma Saatleri</div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var gun in GorunumYardimcilari.HaftaninGunleri())
+                        {
+                            var s = k.WorkingHours.FirstOrDefault(w => w.Day == gun);
+                            var bugunMu = gun == DateTime.Today.DayOfWeek;
+                            <li class="list-group-item d-flex justify-content-between @(bugunMu ? "fw-semibold bugun-satir" : "")">
+                                <span>@gun.TurkceAd() @(bugunMu ? "(bugün)" : "")</span>
+                                <span>
+                                    @if (s == null || s.IsClosed) { <span class="text-muted">Kapalı</span> }
+                                    else { <span>@s.OpenTime.ToString("HH:mm") – @s.CloseTime.ToString("HH:mm")</span> }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">📍 İletişim</div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>Adres:</strong> @k.Address</p>
+                        <p class="mb-2"><strong>Telefon:</strong> @k.Phone</p>
+                        @if (!string.IsNullOrEmpty(k.Email)) { <p class="mb-2"><strong>E-posta:</strong> @k.Email</p> }
+                        @if (!string.IsNullOrEmpty(k.Description)) { <p class="text-muted small mb-0">@k.Description</p> }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

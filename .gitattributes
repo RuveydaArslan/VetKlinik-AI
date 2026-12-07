@@ -1,0 +1,4 @@
+# Satır sonları: depoda LF, Windows çalışma kopyasında CRLF (git uyarılarını önler)
+* text=auto
+*.png binary
+*.jpg binary

@@ -12,7 +12,7 @@
             <dt class="col-sm-4">Yapıldığı Tarih</dt><dd class="col-sm-8">@Model.DateGiven.ToString("dd.MM.yyyy")</dd>
             <dt class="col-sm-4">Sonraki Doz</dt><dd class="col-sm-8">@(Model.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
         </dl>
-        <form method="post">
+        <form method="post" novalidate>
             <input type="hidden" asp-for="Id" />
             <button type="submit" class="btn btn-danger">Evet, Sil</button>
             <a href="@ViewBag.GeriUrl" class="btn btn-outline-secondary">Vazgeç</a>

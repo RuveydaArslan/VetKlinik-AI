@@ -8,7 +8,7 @@
 <div class="card border-0 shadow-sm" style="max-width: 900px">
     <div class="card-body p-4">
         @* enctype="multipart/form-data": dosya (fotoğraf) gönderebilmek için gerekli *@
-        <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
             <partial name="_Form" model="Model" />
             <hr />
             <div class="d-flex gap-2">

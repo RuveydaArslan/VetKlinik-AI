@@ -27,7 +27,7 @@
             <p>@Model.Name kaydını silmek istediğinize emin misiniz? <strong>@Model.Vaccinations.Count aşı kaydı</strong> ve fotoğrafı da silinecek.</p>
         }
 
-        <form asp-action="Delete" method="post">
+        <form asp-action="Delete" method="post" novalidate>
             <input type="hidden" asp-for="Id" />
             <button type="submit" class="btn btn-danger" disabled="@randevusuVar">Evet, Sil</button>
             <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
