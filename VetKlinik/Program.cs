@@ -117,6 +117,18 @@ builder.Services.AddControllersWithViews(options =>
     };
 });
 
+// MCP araçlarının isteği yapan kullanıcıyı (HttpContext.User) okuyabilmesi için
+builder.Services.AddHttpContextAccessor();
+
+// MCP (Model Context Protocol) sunucusu: yapay zekâ asistanlarının çağırabileceği araçlar (Mcp/VetKlinikAraclari.cs)
+builder.Services
+    .AddMcpServer(o =>
+    {
+        o.ServerInfo = new() { Name = "vetklinik", Version = "1.0.0" };
+    })
+    .WithHttpTransport()          // Streamable HTTP: istemci /mcp adresine HTTP POST ile bağlanır
+    .WithToolsFromAssembly();     // [McpServerToolType] sınıflarındaki [McpServerTool] metotlarını bulup kaydeder
+
 // REST API dokümantasyonu (OpenAPI): /openapi/v1.json
 builder.Services.AddOpenApi(o =>
 {
@@ -145,7 +157,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// HTTPS yönlendirmesi: /mcp HARİÇ.
+// MCP Inspector gibi Node.js tabanlı istemciler geliştirme sertifikasına güvenmediği için
+// MCP ucunu yerelde http://localhost:5177/mcp adresinden de kullanabilelim.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"), dal => dal.UseHttpsRedirection());
 
 // Çalışma sırasında yüklenen dosyalar (wwwroot/uploads/...) için.
 // MapStaticAssets yalnızca derleme anında var olan dosyaları sunar; sonradan yüklenen fotoğraflar için UseStaticFiles gerekir.
@@ -182,6 +197,9 @@ app.MapControllerRoute(
 
 // REST API controller'ları ([Route("api/...")] ile tanımlı)
 app.MapControllers();
+
+// MCP ucu: http(s)://localhost:.../mcp
+app.MapMcp("/mcp");
 
 // API dokümantasyonu ve test arayüzü (sadece geliştirme ortamında)
 if (app.Environment.IsDevelopment())
