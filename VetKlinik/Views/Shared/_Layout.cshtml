@@ -4,17 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
+    @* Sekme simgesi (köpeği muayene eden veteriner). asp-append-version dosya değişince önbelleği yeniler. *@
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="icon" type="image/png" sizes="192x192" href="~/favicon.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/favicon.png" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
+    @* sticky-top: sayfa kaydırılsa da üst menü en üstte sabit kalır *@
+    <header class="sticky-top">
         <!-- Lacivert-mor geçişli üst menü -->
         <nav class="navbar navbar-expand-sm navbar-dark navbar-vet mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🐾 VetKlinik</a>
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.png" asp-append-version="true" alt="VetKlinik logosu" class="marka-logo" />VetKlinik
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
@@ -47,7 +54,7 @@
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">📊 Yönetim Paneli</a></li>
                                     <li><hr class="dropdown-divider" /></li>
-                                    @* Aşağıdaki sayfalar ilerleyen günlerde eklenecek *@
+                                    @* Admin yönetim sayfaları (Areas/Admin) *@
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Clinics" asp-action="Index">🏥 Klinikler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Services" asp-action="Index">💉 Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Specialties" asp-action="Index">🎓 Uzmanlık Alanları</a></li>

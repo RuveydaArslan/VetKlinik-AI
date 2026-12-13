@@ -82,7 +82,7 @@ namespace VetKlinik.Mcp
             if (hizmet == null || !hizmet.IsActive)
                 return Hata("Hizmet bulunamadı. Geçerli Id'ler için hizmetleri_listele aracını kullanın.");
 
-            // Uygun saat hesabı: Gün 7'de yazılan AppointmentService (MVC ve REST API ile AYNI metot)
+            // Uygun saat hesabı: AppointmentService (MVC ve REST API ile AYNI metot)
             var hekimler = await _randevuService.GetAvailableSlotsAsync(hizmetId, gun);
 
             return Json(new

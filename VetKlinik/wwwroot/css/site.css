@@ -150,11 +150,6 @@ a {
   color: rgba(255, 255, 255, .85);
 }
 
-.auth-paw {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
 .auth-form {
   padding: 3rem 2.5rem;
 }
@@ -660,4 +655,31 @@ html {
 /* Kaydırınca bölüm başlığı üst menünün altında kalmasın */
 .bolum {
   scroll-margin-top: 90px;
+}
+
+/* ---------- Menüdeki logo (stetoskop + pati) ---------- */
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.marka-logo {
+  height: 30px;
+  width: 30px;
+}
+
+/* Ana sayfadaki büyük mor kutunun üstündeki logo */
+.hero-logo {
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25));
+}
+
+/* Giriş sayfasındaki sol paneldeki logo */
+.auth-logo {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.25rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25));
 }

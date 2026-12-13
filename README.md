@@ -14,7 +14,7 @@
 3. [Kullanılan Teknolojiler](#kullanılan-teknolojiler)
 4. [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
 5. [Giriş Bilgileri ve Roller](#giriş-bilgileri-ve-roller)
-6. [Veritabanı (ER Diyagramı)](#veritabanı-er-diyagramı)
+6. [Veritabanı (ER Diyagramı) ve Diğer Diyagramlar](#veritabanı-er-diyagramı-ve-diğer-diyagramlar)
 7. [Ekran Görüntüleri](#ekran-görüntüleri)
 8. [REST API](#rest-api)
 9. [MCP Sunucusu](#mcp-sunucusu)
@@ -88,138 +88,22 @@ veya Visual Studio'da `VetKlinik-AI.slnx` açılıp **F5** ile çalıştırılı
 
 Yeni kullanıcılar **Kayıt Ol** sayfasından üye olarak kaydolur. Örnek şifreler yalnızca test/sunum içindir.
 
-## Veritabanı (ER Diyagramı)
+## Veritabanı (ER Diyagramı) ve Diğer Diyagramlar
 
-```mermaid
-erDiagram
-    AspNetUsers ||--o{ Pet : "sahibidir"
-    AspNetUsers |o--o| Veterinarian : "hesabı"
-    AspNetUsers ||--o{ McpAnahtari : "sahibidir"
-    Clinic ||--o{ ClinicWorkingHour : "çalışma saatleri"
-    Clinic ||--o{ Service : "sunar"
-    Clinic ||--o{ Veterinarian : "çalıştırır"
-    Veterinarian }o--o{ Specialty : "uzmanlık (VeterinarianSpecialties)"
-    Veterinarian }o--o{ Service : "verebilir (VeterinarianServices)"
-    Veterinarian ||--o{ VetAvailability : "müsaitlik"
-    Pet ||--o{ Vaccination : "aşıları"
-    Pet ||--o{ Appointment : "randevuları"
-    Veterinarian ||--o{ Appointment : "yapar"
-    Service ||--o{ Appointment : "için"
-    Appointment ||--o| ExaminationNote : "muayene notu"
+Tüm diyagramlar, açıklamalarıyla birlikte **[docs/diyagramlar](docs/diyagramlar/README.md)** klasöründedir.
 
-    AspNetUsers {
-        string Id PK
-        string FullName
-        string Email
-        string PasswordHash
-    }
-    Clinic {
-        int Id PK
-        string Name
-        string Address
-        string Phone
-        string Email
-        string Description
-    }
-    ClinicWorkingHour {
-        int Id PK
-        int ClinicId FK
-        int Day
-        time OpenTime
-        time CloseTime
-        bool IsClosed
-    }
-    Service {
-        int Id PK
-        int ClinicId FK
-        string Name
-        string Description
-        int DurationMinutes
-        decimal Price
-        bool IsActive
-    }
-    Specialty {
-        int Id PK
-        string Name
-        string Description
-    }
-    Veterinarian {
-        int Id PK
-        int ClinicId FK
-        string UserId FK
-        string FullName
-        string Title
-        string Phone
-        string Biography
-        bool IsActive
-    }
-    VetAvailability {
-        int Id PK
-        int VeterinarianId FK
-        int Day
-        time StartTime
-        time EndTime
-    }
-    Pet {
-        int Id PK
-        string OwnerId FK
-        string Name
-        string Species
-        string Breed
-        date BirthDate
-        decimal Weight
-        string PhotoPath
-        datetime CreatedAt
-    }
-    Vaccination {
-        int Id PK
-        int PetId FK
-        string VaccineName
-        date DateGiven
-        date NextDoseDate
-        string Notes
-    }
-    Appointment {
-        int Id PK
-        int PetId FK
-        int VeterinarianId FK
-        int ServiceId FK
-        datetime StartTime
-        datetime EndTime
-        int DurationMinutes
-        decimal Price
-        string Status
-        string OwnerNote
-        string RejectionReason
-        datetime CreatedAt
-    }
-    ExaminationNote {
-        int Id PK
-        int AppointmentId FK
-        string Complaint
-        string Diagnosis
-        string Treatment
-        string Notes
-        datetime CreatedAt
-    }
-    McpAnahtari {
-        int Id PK
-        string UserId FK
-        string Ad
-        string AnahtarHash
-        string OnEk
-        datetime OlusturulmaTarihi
-        datetime SonKullanim
-        datetime IptalTarihi
-    }
-```
+![ER diyagramı](docs/diyagramlar/er-diyagrami.png)
 
-**Notlar:**
-- `Appointment.Status` enum değeri veritabanında metin olarak tutulur: `Bekliyor`, `Onaylandi`, `Reddedildi`, `Tamamlandi`, `IptalEdildi`.
-- Randevudaki `DurationMinutes` ve `Price`, randevu anındaki hizmet bilgisinden kopyalanır; hizmet fiyatı sonradan değişse de eski randevular etkilenmez.
-- Veteriner–Uzmanlık ve Veteriner–Hizmet ilişkileri çoka-çoktur (`VeterinarianSpecialties`, `VeterinarianServices` ara tabloları).
-- MCP anahtarları veritabanında **SHA-256 özeti** olarak saklanır; anahtarın kendisi yalnızca oluşturulduğu anda bir kez gösterilir.
-- Identity'nin diğer tabloları (`AspNetRoles`, `AspNetUserRoles` vb.) diyagramda gösterilmemiştir.
+12 tablo; veriler EF Core Code First ile modellerden üretilir. Tabloların ve ilişkilerin açıklaması: [ER diyagramı açıklaması](docs/diyagramlar/README.md#1-veritabanı-er-diyagramı)
+
+| Diyagram | Ne gösterir? |
+|---|---|
+| [Veritabanı (ER)](docs/diyagramlar/README.md#1-veritabanı-er-diyagramı) | Tablolar, alanlar, birincil/yabancı anahtarlar ve ilişkiler |
+| [Mimari](docs/diyagramlar/README.md#2-mimari-diyagramı) | MVC, REST API ve MCP'nin aynı servis katmanını kullanması |
+| [Kullanım senaryoları (Use Case)](docs/diyagramlar/README.md#3-kullanım-senaryoları-use-case) | Ziyaretçi, Üye, Veteriner, Admin ve YZ asistanının yapabildikleri |
+| [Sınıf diyagramı](docs/diyagramlar/README.md#4-sınıf-diyagramı-servis-katmanı) | Controller'lar, MCP araçları ve servis arayüzleri arasındaki bağımlılıklar |
+| [Randevu durumları (State)](docs/diyagramlar/README.md#5-randevu-durum-diyagramı) | Bekliyor → Onaylandı / Reddedildi / İptal → Tamamlandı geçişleri |
+| [Sıralı akış (Sequence)](docs/diyagramlar/README.md#6-sıralı-akış-asistanla-randevu-alma) | Yapay zekâ asistanıyla randevu alma adımları |
 
 ## Ekran Görüntüleri
 
@@ -339,6 +223,8 @@ Uygulama, **ModelContextProtocol.AspNetCore** paketiyle `/mcp` adresinde **Strea
 
 Ekran görüntüsü: [MCP anahtar sayfası](docs/screenshots/mcp-anahtar-sayfasi.png)
 
+Asistanla randevu alma akışı için: [Sıralı akış diyagramı](docs/diyagramlar/README.md#6-sıralı-akış-asistanla-randevu-alma)
+
 ### İstemci Ayarı (MCP Inspector)
 
 ```bash
@@ -389,7 +275,9 @@ Claude Desktop / VS Code gibi istemciler için örnek yapılandırma:
 ```
 VetKlinik-AI/
 ├── README.md
-├── docs/screenshots/          # Rapor ekran görüntüleri
+├── docs/
+│   ├── diyagramlar/           # ER, mimari, use case, sınıf, durum ve sequence diyagramları
+│   └── screenshots/           # Rapor ekran görüntüleri
 └── VetKlinik/
     ├── Areas/
     │   ├── Admin/             # Yönetim paneli (klinik, hizmet, uzmanlık, veteriner, randevu)
@@ -405,5 +293,5 @@ VetKlinik-AI/
     ├── Services/              # İş kuralları (MVC, API ve MCP ortak kullanır)
     ├── ViewModels/
     ├── Views/
-    └── wwwroot/               # CSS, JS, kütüphaneler
+    └── wwwroot/               # CSS, JS, logo/favicon, kütüphaneler
 ```

@@ -17,7 +17,7 @@
 
 <!-- Karşılama -->
 <section class="hero-vet text-center text-white mb-5">
-    <div class="display-3 mb-2">🐾</div>
+    <img src="~/img/logo.png" asp-append-version="true" alt="VetKlinik logosu" class="hero-logo mb-3" />
     <h1 class="fw-bold">@(k?.Name ?? "VetKlinik")</h1>
     <p class="lead mb-4">Evcil dostlarınızın sağlığı için randevu, aşı ve muayene takibi tek yerde.</p>
     @if (!User.Identity!.IsAuthenticated)
