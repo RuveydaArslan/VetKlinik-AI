@@ -1,4 +1,4 @@
-# 🐾 Yapay Zekâ Destekli Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# 🐾 Yapay Zeka Destekli Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 **Öğrenci No:** B241210100<br>
 **Ad Soyad:** Rüveyda ARSLAN<br>
@@ -32,7 +32,7 @@
 - Hayvan sahipleri sisteme üye olup birden fazla evcil hayvan kaydedebilir; her hayvanın aşı geçmişi ve muayene notları takip edilebilir.
 - Hayvan sahipleri hekimin müsaitliğine ve mevcut randevulara göre çakışma kontrolü yapılan randevular alabilir; randevular Admin veya ilgili veteriner tarafından onaylanır ya da reddedilir.
 
-Uygulama ayrıca bir **MCP (Model Context Protocol) sunucusu** içerir. Böylece bir yapay zekâ asistanı uygulamanın işlevlerini araç olarak çağırabilir. Örneğin hayvan sahibi asistana *"Pamuk'un bir sonraki aşısı ne zaman?"* diye sorduğunda cevap doğrudan bu uygulamadan alınır.
+Uygulama ayrıca bir **MCP (Model Context Protocol) sunucusu** içerir. Böylece bir yapay zeka asistanı uygulamanın işlevlerini araç olarak çağırabilir. Örneğin hayvan sahibi asistana *"Pamuk'un bir sonraki aşısı ne zaman?"* diye sorduğunda cevap doğrudan bu uygulamadan alınır.
 
 Tüm iş kuralları (çakışma kontrolü, sahiplik kontrolü, çalışma saati kontrolü vb.) **servis katmanında** (`VetKlinik/Services`) yazılmıştır. MVC sayfaları, REST API ve MCP araçları **aynı servisleri** kullanır; böylece kural her yerde aynı şekilde uygulanır.
 
@@ -45,7 +45,7 @@ Tüm iş kuralları (çakışma kontrolü, sahiplik kontrolü, çalışma saati 
 - [x] Çakışma kontrollü randevu sistemi, uygun gün/saat takvimi ve onay mekanizması
 - [x] Rol bazlı yetkilendirme (Admin, Veteriner, Üye) ve IDOR koruması
 - [x] LINQ sorguları kullanan REST API (DTO ile, Swagger dokümantasyonu)
-- [x] Yapay zekâ asistanları için kimlik doğrulamalı MCP sunucusu (6 araç)
+- [x] Yapay zeka asistanları için kimlik doğrulamalı MCP sunucusu (6 araç)
 - [x] İstemci ve sunucu tarafı Türkçe doğrulama mesajları
 - [x] Admin paneli ve hizmet bazlı ciro raporu
 
@@ -58,7 +58,7 @@ Tüm iş kuralları (çakışma kontrolü, sahiplik kontrolü, çalışma saati 
 | Veritabanı | SQL Server (LocalDB) |
 | Kimlik / Yetki | ASP.NET Core Identity, rol bazlı yetkilendirme |
 | API | ASP.NET Core Web API, DTO, OpenAPI + Swagger UI |
-| Yapay zekâ | ModelContextProtocol.AspNetCore (MCP C# SDK), Streamable HTTP |
+| Yapay zeka | ModelContextProtocol.AspNetCore (MCP C# SDK), Streamable HTTP |
 | Arayüz | Bootstrap 5, HTML5, CSS3, JavaScript, jQuery (AJAX), jQuery Validation |
 
 ## Kurulum ve Çalıştırma
@@ -103,7 +103,7 @@ Tüm diyagramlar, açıklamalarıyla birlikte **[docs/diyagramlar](docs/diyagram
 | [Kullanım senaryoları (Use Case)](docs/diyagramlar/README.md#3-kullanım-senaryoları-use-case) | Ziyaretçi, Üye, Veteriner, Admin ve YZ asistanının yapabildikleri |
 | [Sınıf diyagramı](docs/diyagramlar/README.md#4-sınıf-diyagramı-servis-katmanı) | Controller'lar, MCP araçları ve servis arayüzleri arasındaki bağımlılıklar |
 | [Randevu durumları (State)](docs/diyagramlar/README.md#5-randevu-durum-diyagramı) | Bekliyor → Onaylandı / Reddedildi / İptal → Tamamlandı geçişleri |
-| [Sıralı akış (Sequence)](docs/diyagramlar/README.md#6-sıralı-akış-asistanla-randevu-alma) | Yapay zekâ asistanıyla randevu alma adımları |
+| [Sıralı akış (Sequence)](docs/diyagramlar/README.md#6-sıralı-akış-asistanla-randevu-alma) | Yapay zeka asistanıyla randevu alma adımları |
 
 ## Ekran Görüntüleri
 
